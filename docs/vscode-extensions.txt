@@ -1,65 +1,82 @@
-42crunch.vscode-openapi
-aldijav.golangwithdidi
-amiralizadeh9480.laravel-extra-intellisense
-antyos.openscad
-arjun.swagger-viewer
-banacorn.agda-mode
-bmewburn.vscode-intelephense-client
-codingyu.laravel-goto-view
-damms005.devdb
-davidanson.vscode-markdownlint
-devsense.composer-php-vscode
-devsense.intelli-php-vscode
-devsense.phptools-vscode
-devsense.profiler-php-vscode
-docker.docker
-dustypomerleau.rust-syntax
-eamodio.gitlens
-editorconfig.editorconfig
-eliostruyf.vscode-front-matter
-fabiospampinato.vscode-todo-plus
-fill-labs.dependi
-foam.foam-vscode
-formulahendry.code-runner
-github.codespaces
-glitchbl.laravel-create-view
-golang.go
-hangxingliu.vscode-systemd-support
-haskell.haskell
-ihunte.laravel-blade-wrapper
-jebbs.plantuml
-juanblanco.solidity
-justusadam.language-haskell
-laravel.vscode-laravel
-mathematic.vscode-latex
-maximedenes.vscoq
-mehedidracula.php-namespace-resolver
-mikestead.dotenv
-mkhl.direnv
-ms-ceintl.vscode-language-pack-ru
-ms-vscode-remote.remote-ssh
-ms-vscode-remote.remote-ssh-edit
-ms-vscode.remote-explorer
-ms-vscode.remote-server
-naoray.laravel-goto-components
-nhoizey.gremlins
-nvarner.typst-lsp
-onecentlin.laravel-blade
-onecentlin.laravel-extension-pack
-onecentlin.laravel5-snippets
-pgl.laravel-jump-controller
-premparihar.gotestexplorer
-quicktype.quicktype
-redhat.vscode-yaml
-rust-lang.rust-analyzer
-ryannaddy.laravel-artisan
-semanticdiff.semanticdiff
-shufo.vscode-blade-formatter
-tamasfe.even-better-toml
-thenuprojectcontributors.vscode-nushell-lang
-tomoki1207.pdf
-usernamehw.todo-md
-vivaxy.vscode-conventional-commits
-vue.volar
-ziglang.vscode-zig
-zxh404.vscode-proto3
+extensions = with pkgs.vscode-extensions; [
+  # --- Системное окружение, SSH, Docker и Shell ---
+  docker.docker
+  github.codespaces
+  hangxingliu.vscode-systemd-support
+  mkhl.direnv
+  ms-vscode-remote.remote-ssh
+  ms-vscode-remote.remote-ssh-edit
+  ms-vscode.remote-explorer
+  ms-vscode.remote-server
+  thenuprojectcontributors.vscode-nushell-lang
+
+  # --- Системные и компилируемые языки (Zig, Rust, Go) ---
+  aldijav.golangwithdidi
+  dustypomerleau.rust-syntax
+  golang.go
+  premparihar.gotestexplorer
+  rust-lang.rust-analyzer
+  ziglang.vscode-zig
+
+  # --- Функциональные, формальные и спец. языки ---
+  antyos.openscad
+  banacorn.agda-mode
+  haskell.haskell
+  juanblanco.solidity
+  justusadam.language-haskell
+  maximedenes.vscoq
+
+  # --- PHP и экосистема Laravel ---
+  amiralizadeh9480.laravel-extra-intellisense
+  bmewburn.vscode-intelephense-client
+  codingyu.laravel-goto-view
+  devsense.composer-php-vscode
+  devsense.intelli-php-vscode
+  devsense.phptools-vscode
+  devsense.profiler-php-vscode
+  glitchbl.laravel-create-view
+  ihunte.laravel-blade-wrapper
+  laravel.vscode-laravel
+  mehedidracula.php-namespace-resolver
+  naoray.laravel-goto-components
+  onecentlin.laravel-blade
+  onecentlin.laravel-extension-pack
+  onecentlin.laravel5-snippets
+  pgl.laravel-jump-controller
+  ryannaddy.laravel-artisan
+  shufo.vscode-blade-formatter
+
+  # --- Фронтенд, API, БД и форматы данных ---
+  42crunch.vscode-openapi
+  arjun.swagger-viewer
+  damms005.devdb
+  mikestead.dotenv
+  quicktype.quicktype
+  redhat.vscode-yaml
+  tamasfe.even-better-toml
+  vue.volar
+  zxh404.vscode-proto3
+
+  # --- Git и контроль версий ---
+  eamodio.gitlens
+  semanticdiff.semanticdiff
+  vivaxy.vscode-conventional-commits
+
+  # --- Документация, верстка, заметки и диаграммы ---
+  davidanson.vscode-markdownlint
+  eliostruyf.vscode-front-matter
+  fabiospampinato.vscode-todo-plus
+  foam.foam-vscode
+  jebbs.plantuml
+  mathematic.vscode-latex
+  nvarner.typst-lsp
+  tomoki1207.pdf
+  usernamehw.todo-md
+
+  # --- Утилиты редактора и локализация ---
+  editorconfig.editorconfig
+  fill-labs.dependi
+  formulahendry.code-runner
+  ms-ceintl.vscode-language-pack-ru
+  nhoizey.gremlins
+];
