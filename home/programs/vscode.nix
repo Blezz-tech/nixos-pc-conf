@@ -1,19 +1,40 @@
+{ pkgs, ... }:
+
 {
   programs.vscode = {
     enable = true;
+
+    # Запрещает VS Code перезаписывать настройки и плагины изнутри GUI (чистый декларативный подход)
+    mutableExtensionsDir = false;
+
     profiles.default = {
+      # Декларативные расширения (раскомментируйте нужные, если не используете nix4vscode)
+      # extensions = with pkgs.vscode-extensions; [
+      #   ziglang.vscode-zig
+      #   ms-python.python
+      #   ms-python.vscode-pylance # для vscodium замените на ms-pyright.pyright
+      #   jnoortheen.nix-ide
+      # ];
+
       keybindings = [
         {
           key = "ctrl+[Backquote]";
           command = "workbench.action.terminal.toggleTerminal";
         }
       ];
+
       userSettings = {
         # --- Редактор и визуальный минимализм ---
         "editor.fontFamily" = "'Hack', 'monospace', monospace";
         "editor.minimap.enabled" = false;
         "editor.rulers" = [ 80 ];
         "editor.renderWhitespace" = "selection";
+        "editor.stickyScroll.enabled" = true;
+        "editor.stickyScroll.maxLineCount" = 3;
+        # "editor.cursorBlinking" = "solid";
+        "editor.cursorSmoothCaretAnimation" = "on";
+        "editor.bracketPairColorization.enabled" = true;
+        "editor.guides.bracketPairs" = "active";
         # "editor.guides.indentation" = false;
         # "editor.occurrencesHighlight" = "off";
         # "editor.formatOnSave" = true;
@@ -22,20 +43,39 @@
         # --- Интерфейс и окна ---
         "window.customTitleBarVisibility" = "auto";
         "window.titleBarStyle" = "custom";
+        "window.menuBarVisibility" = "toggle";
+        "window.commandCenter" = false;
         "workbench.sideBar.location" = "right";
         "workbench.activityBar.location" = "top";
         "workbench.startupEditor" = "none";
         "workbench.editor.enablePreview" = false;
         "workbench.tips.enabled" = false;
+        "workbench.layoutControl.enabled" = false;
 
-        # --- Файлы и проводник ---
+        # --- Файлы, проводник и производительность ---
         "files.trimTrailingWhitespace" = true;
         "files.insertFinalNewline" = true;
         "files.autoSave" = "onFocusChange";
         "explorer.confirmDragAndDrop" = false;
         "explorer.compactFolders" = false;
+        "files.watcherExclude" = {
+          "**/.git/objects/**" = true;
+          "**/.git/subtree-cache/**" = true;
+          "**/.zig-cache/**" = true;
+          "**/zig-out/**" = true;
+          "**/.venv/**" = true;
+          "**/__pycache__/**" = true;
+        };
+        "search.exclude" = {
+          "**/.zig-cache" = true;
+          "**/zig-out" = true;
+          "**/.venv" = true;
+          "**/__pycache__" = true;
+        };
 
         # --- Терминал ---
+        "terminal.integrated.fontFamily" = "'Hack', 'monospace', monospace";
+        "terminal.integrated.scrollback" = 10000;
         "terminal.integrated.enableMultiLinePasteWarning" = "never";
 
         # --- Git ---
@@ -57,6 +97,17 @@
         "python.analysis.inlayHints.functionReturnTypes" = true;
         "python.analysis.inlayHints.variableTypes" = true;
 
+        # --- Nix ---
+        "nix.enableLanguageServer" = true;
+        "nix.serverPath" = "nil";
+        "nix.serverSettings" = {
+          "nil" = {
+            "formatting" = {
+              "command" = [ "nixfmt" ];
+            };
+          };
+        };
+
         # --- Отключение ИИ и агентов ---
         "chat.disableAIFeatures" = true;
         "chat.agent.enabled" = false;
@@ -76,7 +127,6 @@
         "update.mode" = "none";
 
         # --- Remote SSH (раскомментировать при проблемах с подключением) ---
-        # https://visualstudio.com
         # "remote.SSH.showLoginTerminal" = true;
         # "remote.SSH.useLocalServer" = false;
 
