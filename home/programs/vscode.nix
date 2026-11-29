@@ -44,6 +44,12 @@
         # "remote.SSH.useLocalServer" = false;
 
         # "html.format.wrapLineLength" = 0; # убрать авто перенос текста
+
+        # Disable AI
+        "chat.disableAIFeatures" = true;
+        "chat.agent.enabled" = false;
+        "github.copilot.enable" = false;
+        "github.copilot.inlineSuggest.enable" = false;
       };
     };
   };
