@@ -9,12 +9,24 @@
 
     profiles.default = {
       # Декларативные расширения (раскомментируйте нужные, если не используете nix4vscode)
-      # extensions = with pkgs.vscode-extensions; [
-      #   ziglang.vscode-zig
-      #   ms-python.python
-      #   ms-python.vscode-pylance # для vscodium замените на ms-pyright.pyright
-      #   jnoortheen.nix-ide
-      # ];
+      extensions = with pkgs.vscode-extensions; [
+        jnoortheen.nix-ide
+        mhutchie.git-graph
+        ms-python.debugpy
+        ms-python.python
+        ms-python.vscode-pylance
+        ms-python.vscode-python-envs
+        ms-toolsai.jupyter
+        ms-toolsai.jupyter-keymap
+        ms-toolsai.jupyter-renderers
+        ms-toolsai.vscode-jupyter-cell-tags
+        ms-toolsai.vscode-jupyter-slideshow
+        ms-vscode.cpptools
+        myriad-dreamin.tinymist
+        redhat.vscode-xml
+        # takumii.markdowntable
+        yzhang.markdown-all-in-one
+      ];
 
       keybindings = [
         {
