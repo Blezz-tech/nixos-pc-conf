@@ -5,5 +5,6 @@
   nixpkgs.overlays = [
     (import ./blezz-pkgs.nix { inherit username; })
     (import ./prismlauncher.nix)
+    (import ./obsidian.nix)
   ];
 }
