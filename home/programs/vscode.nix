@@ -5,21 +5,34 @@
     enable = true;
 
     # Запрещает VS Code перезаписывать настройки и плагины изнутри GUI (чистый декларативный подход)
-    mutableExtensionsDir = false;
+    # mutableExtensionsDir = false;
 
     profiles.default = {
       # Декларативные расширения (раскомментируйте нужные, если не используете nix4vscode)
+
       extensions = with pkgs.vscode-extensions; [
         jnoortheen.nix-ide
         mhutchie.git-graph
+
+        # Python (полный стек с отладчиком и управлением окружениями)
         ms-python.python
         ms-python.vscode-pylance
+        ms-python.debugpy
+        ms-python.vscode-python-envs
+
+        # Jupyter (полный стек для работы с ноутбуками и вывода графиков)
         ms-toolsai.jupyter
+        ms-toolsai.jupyter-keymap
+        ms-toolsai.jupyter-renderers
+        ms-toolsai.vscode-jupyter-cell-tags
+        ms-toolsai.vscode-jupyter-slideshow
+
+        # Остальные инструменты
         ms-vscode.cpptools
         myriad-dreamin.tinymist
         redhat.vscode-xml
-        # takumii.markdowntable
         yzhang.markdown-all-in-one
+        # takumii.markdowntable
       ];
 
       keybindings = [
