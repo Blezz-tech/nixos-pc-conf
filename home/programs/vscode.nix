@@ -151,6 +151,7 @@
 
         # --- Прочее ---
         # "html.format.wrapLineLength" = 0; # убрать автоперенос текста
+        "update.showReleaseNotes" = false;
       };
     };
   };
