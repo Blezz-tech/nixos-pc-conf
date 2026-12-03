@@ -10,6 +10,8 @@
     pkgs.blezz-pkgs.chromium-gost
     pkgs.distrobox
     pkgs.strawberry
+    pkgs.nixpkgs-track
+    pkgs.devenv
 
     ## Приложения
     pkgs.obsidian # заметки в markdown
