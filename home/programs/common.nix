@@ -9,6 +9,7 @@
     pkgs.asciinema
     pkgs.blezz-pkgs.chromium-gost
     pkgs.distrobox
+    pkgs.strawberry
 
     ## Приложения
     pkgs.obsidian # заметки в markdown
