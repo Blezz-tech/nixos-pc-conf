@@ -12,6 +12,7 @@
     pkgs.strawberry
     pkgs.nixpkgs-track
     pkgs.devenv
+    pkgs.sioyek
 
     ## Приложения
     pkgs.obsidian # заметки в markdown
