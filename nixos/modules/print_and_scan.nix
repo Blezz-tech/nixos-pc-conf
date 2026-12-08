@@ -7,24 +7,28 @@
   services.printing = {
     enable = true;
     drivers = [
-      pkgs.samsung-unified-linux-driver
+      pkgs.pantum-driver
     ];
     # openFirewall = true;
     # defaultShared = true;
   };
 
-  # services.avahi = {
-  #   enable = true;
-  #   nssmdns4 = true;
-  #   openFirewall = true;
-  #   publish = {
-  #     enable = true;
-  #     userServices = true;
-  #   };
-  # };
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+    # publish = {
+    #   enable = true;
+    #   userServices = true;
+    # };
+  };
 
   # Сканирование документов
-  hardware.sane.enable = true;
+  hardware.sane = {
+    enable = true;
+    # 3. Бэкенд для современных МФУ (AirScan / eSCL и WSD по сети и USB)
+    extraBackends = [ pkgs.sane-airscan ];
+  };
 
   environment.systemPackages = [
     pkgs.kdePackages.skanpage
