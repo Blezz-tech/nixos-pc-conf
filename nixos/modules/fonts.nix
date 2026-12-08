@@ -45,6 +45,7 @@
     pkgs.wqy_microhei
 
     # other
+    pkgs.stix-two
     pkgs.lmodern
     pkgs.monocraft
     pkgs.miracode
