@@ -6,6 +6,7 @@
   # Enable CUPS to print documents.
   services.printing = {
     enable = true;
+    browsing = false;
     drivers = [
       pkgs.pantum-driver
     ];
