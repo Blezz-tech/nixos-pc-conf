@@ -1,5 +1,6 @@
 {
   imports = [
     ./plasma
+    ./pipewire
   ];
 }
