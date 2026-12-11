@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xbel>
+<xbel xmlns:bookmark="http://freedesktop.org" xmlns:kdepriv="http://kde.org" xmlns:mime="http://freedesktop.org">
+  <bookmark href="file:///home/jenya">
+    <title>Домашняя папка</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="user-home"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/media/desktop">
+    <title>Рабочий стол</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="user-desktop"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/media/documents">
+    <title>Документы</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-documents"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/downloads">
+    <title>Загрузки</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-downloads"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/media/videos">
+    <title>Видеофайлы</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-videos"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/media/music">
+    <title>Музыка</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-music"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///home/jenya/media/images">
+    <title>Изображения</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-pictures"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="trash:/">
+    <title>Корзина</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="user-trash"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///persistent">
+    <title>Persistent</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="folder-locked"/>
+      </metadata>
+    </info>
+  </bookmark>
+  <bookmark href="file:///">
+    <title>/</title>
+    <info>
+      <metadata owner="http://freedesktop.org">
+        <bookmark:icon name="drive-harddisk"/>
+      </metadata>
+    </info>
+  </bookmark>
+</xbel>
