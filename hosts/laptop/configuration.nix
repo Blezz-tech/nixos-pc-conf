@@ -147,7 +147,6 @@
 
   programs.zsh.enable = true;
 
-  programs.partition-manager.enable = true;
 
   # Чтобы не было ошибок
   programs.dconf.enable = true;

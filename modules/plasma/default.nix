@@ -37,7 +37,6 @@ in
 
     # Системные утилиты и диагностика графики/Wayland для KDE
     environment.systemPackages = with pkgs; [
-      kdePackages.partitionmanager
       kdePackages.kdialog
       aha
       clinfo
@@ -46,6 +45,8 @@ in
       vulkan-tools
       wayland-utils
     ];
+
+    programs.partition-manager.enable = true;
 
     # Автоматически подключаем пользовательские настройки Plasma в Home Manager
     home-manager.users.${username} = {
