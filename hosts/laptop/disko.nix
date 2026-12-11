@@ -58,14 +58,6 @@
         extraArgs = [ "-f" ];
 
         subvolumes = {
-          "/" = {
-            mountOptions = [
-              "subvol=/"
-              "noatime"
-              "x-gvfs-show"
-            ];
-            mountpoint = "/mnt/btrfs-root";
-          };
           "/persistent" = {
             mountOptions = [
               "subvol=persist"
@@ -84,4 +76,33 @@
       };
     };
   };
+
+  disko.devices.disk.disk_d = {
+    device = "/dev/disk/by-id/ata-WDC_WD10SPZX-24Z10_WD-WX61A293NC94";
+    type = "disk";
+
+    content = {
+      type = "gpt";
+      partitions = {
+        storage = {
+          size = "100%";
+          content = {
+            type = "btrfs";
+            extraArgs = [ "-f" ]; # Внимание: форматирует диск при запуске disko!
+            mountpoint = "/mnt/disk_d";
+            mountOptions = [
+              "compress=zstd"
+              "noatime"
+              "nofail" # Система загрузится, даже если диск физически отключат
+              "x-gvfs-show"
+            ];
+            postMountHook = ''
+              chown -R jenya:users /mnt/mnt/disk_d
+            '';
+          };
+        };
+      };
+    };
+  };
+
 }

@@ -22,7 +22,7 @@
   };
 
   services.udev.extraRules = ''
-    ENV{ID_FS_TYPE}=="btrfs", ENV{UDISKS_IGNORE}="1"
+    ENV{PARTNAME}=="root", ENV{UDISKS_IGNORE}="1"
   '';
 
   # Use the systemd-boot EFI boot loader.
