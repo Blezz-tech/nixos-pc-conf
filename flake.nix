@@ -24,26 +24,12 @@
     }@inputs:
     let
       username = "jenya";
+      mkHost = import ./lib/mkHost.nix { inherit inputs username; };
     in
     {
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs username; };
-        modules = [
-          inputs.disko.nixosModules.disko
-          inputs.preservation.nixosModules.default
-          ./configuration.nix
-          ./preservations.nix
-          ./disko.nix
-          inputs.home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              users.jenya = import ./home;
-              extraSpecialArgs.inputs = inputs;
-            };
-          }
-        ];
+      nixosConfigurations = {
+        desktop = mkHost "desktop" [ ];
+        laptop = mkHost "laptop" [ ];
       };
     };
 }
