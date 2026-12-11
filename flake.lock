@@ -43,14 +43,17 @@
     "nixpkgs": {
       "locked": {
         "lastModified": 1796541329,
-        "narHash": "sha256-JrxHJS0a3/yfWFvNxtZHtzHxy4xkAbDoJtRHNwe8sEE=",
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
         "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
-        "type": "tarball",
-        "url": "https://nixos.org"
+        "type": "github"
       },
       "original": {
-        "type": "tarball",
-        "url": "https://nixos.org"
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
       }
     },
     "plasma-manager": {

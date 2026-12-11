@@ -1,11 +1,9 @@
-{ inputs, ... }: {
+{
   imports = [
-    inputs.plasma-manager.homeModules.plasma-manager
     ./programs
     ./shell
     ./XDG
     # ./fcitx5
-    ./plasma.nix
   ];
 
   home.username = "jenya";

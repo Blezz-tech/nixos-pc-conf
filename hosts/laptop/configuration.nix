@@ -6,6 +6,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 
@@ -14,6 +15,8 @@
     # Include the results of the hardware scan.
     ./hardware.nix
   ];
+
+  mySystem.desktop.plasma.enable = true;
 
   services.udev.extraRules = ''
     ENV{ID_FS_TYPE}=="btrfs", ENV{UDISKS_IGNORE}="1"
@@ -54,8 +57,6 @@
     gc.dates = "daily";
     gc.options = "--delete-older-than 14d";
   };
-
-  networking.hostName = "nixos"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.networkmanager.enable = true;
@@ -98,22 +99,10 @@
 
   # Enable Plasma
   services = {
-    desktopManager.plasma6.enable = true;
-
-    # Default display manager for Plasma
-    displayManager = {
-      plasma-login-manager.enable = true;
-      autoLogin = {
-        enable = false;
-        user = "jenya";
-      };
-    };
-
     # Optionally enable xserver
     # xserver.enable = true;
   };
 
-  programs.kde-pim.enable = false;
 
   # Configure keymap in X11
   # services.xserver.xkb.layout = "us";
@@ -146,7 +135,7 @@
 
     # defaultUserShell = pkgs.zsh;
 
-    users.jenya = {
+    users.${username} = {
       isNormalUser = true;
       initialPassword = "12345";
       extraGroups = [
@@ -160,6 +149,12 @@
         tree
       ];
     };
+  };
+
+  home-manager.users.${username} = {
+    imports = [
+      ../../home
+    ];
   };
 
   programs.zsh.enable = true;
@@ -178,9 +173,6 @@
   #   enable = true;
   #   enableSSHSupport = true;
   # };
-
-  # chromium integration
-  programs.chromium.enablePlasmaBrowserIntegration = true;
 
   # List packages installed in system profile. To search, run:
   # $ nix search wget
@@ -207,20 +199,6 @@
 
     # Аудио видео проигрыватели
     vlc
-
-    # Диспеер раздеов дисков
-    kdePackages.partitionmanager
-
-    # Для KDE (Информация о система)
-    aha
-    clinfo
-    # eglinfo
-    # glxinfo # mesa-demos
-    vulkan-tools
-    wayland-utils
-
-    # Для vivaldi
-    kdePackages.kdialog
   ];
 
   fonts.packages = with pkgs; [
@@ -258,7 +236,7 @@
 
   # nix helper
   programs.nh.enable = true;
-  programs.nh.flake = "/home/jenya/media/documents/nixos";
+  programs.nh.flake = "/home/${username}/media/documents/nixos";
 
   environment.variables.EDITOR = "nvim";
   environment.variables.IHP_EDITOR = "code --goto";

@@ -6,20 +6,20 @@ inputs.nixpkgs.lib.nixosSystem {
   modules = [
     inputs.disko.nixosModules.disko
     inputs.preservation.nixosModules.default
-
-    ../hosts/${hostName}
-    ../hosts/${hostName}/preservations.nix
-    ../hosts/${hostName}/disko.nix
     inputs.home-manager.nixosModules.home-manager
     {
+      networking.hostName = hostName;
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
         backupFileExtension = "backup";
-        users.${username} = import ../home;
         extraSpecialArgs = { inherit inputs username hostName; };
       };
     }
+    ../modules
+    ../hosts/${hostName}
+    ../hosts/${hostName}/preservations.nix
+    ../hosts/${hostName}/disko.nix
   ]
   ++ extraModules;
 }
