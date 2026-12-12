@@ -1,6 +1,6 @@
 {
   imports = [
-    ./plasma
+    ./desktop/plasma
     ./pipewire
   ];
 }
