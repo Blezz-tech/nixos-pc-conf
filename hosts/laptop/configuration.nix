@@ -32,68 +32,12 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  nixpkgs.config.allowUnfree = true; # Allow unfree packages
-
-  nix = {
-    optimise.automatic = true;
-
-    settings.experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-    settings.auto-optimise-store = true;
-    # settings.substituters = [
-    #   # "https://cache.nixos.org/"
-    # ];
-    # settings.trusted-substituters = [
-    #   # "https://digitallyinduced.cachix.org"
-    # ];
-    # settings.trusted-public-keys = [
-    #   # "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
-    #   # "digitallyinduced.cachix.org-1:y+wQvrnxQ+PdEsCt91rmvv39qRCYzEgGQaldK26hCKE="
-    # ];
-    settings = {
-      # max-jobs = 1;
-    };
-
-    gc.automatic = true;
-    gc.dates = "daily";
-    gc.options = "--delete-older-than 14d";
-  };
-
-  # Configure network connections interactively with nmcli or nmtui.
-  networking.networkmanager.enable = true;
-
-  # Set your time zone.
-  time.timeZone = "Europe/Moscow";
-
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
   # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
   # Select internationalisation properties.
 
-  i18n = {
-    supportedLocales = [ "all" ];
-    defaultLocale = "ru_RU.UTF-8";
-
-    extraLocaleSettings = {
-      LANG = "ru_RU.UTF-8";
-      LC_CTYPE = "ru_RU.UTF-8";
-      LC_NUMERIC = "ru_RU.UTF-8";
-      LC_TIME = "ru_RU.UTF-8";
-      LC_COLLATE = "ru_RU.UTF-8";
-      LC_MONETARY = "ru_RU.UTF-8";
-      LC_MESSAGES = "ru_RU.UTF-8";
-      LC_PAPER = "ru_RU.UTF-8";
-      LC_NAME = "ru_RU.UTF-8";
-      LC_ADDRESS = "ru_RU.UTF-8";
-      LC_TELEPHONE = "ru_RU.UTF-8";
-      LC_MEASUREMENT = "ru_RU.UTF-8";
-      LC_IDENTIFICATION = "ru_RU.UTF-8";
-      LC_ALL = "ru_RU.UTF-8";
-    };
-  };
   # console = {
   #   font = "Lat2-Terminus16";
   #   keyMap = "us";
@@ -160,33 +104,6 @@
   #   enableSSHSupport = true;
   # };
 
-  # List packages installed in system profile. To search, run:
-  # $ nix search wget
-  environment.systemPackages = with pkgs; [
-    # alacritty
-
-    nixfmt
-
-    xdg-utils
-    git
-    wget
-    curl
-    chromium
-    vscode
-    # wireshark
-    pwgen
-    keepassxc
-    parted
-    # kdePackages.yakuake
-    # code-cursor
-    ntfs3g
-
-    home-manager
-
-    # Аудио видео проигрыватели
-    vlc
-  ];
-
   fonts.packages = with pkgs; [
     cdrkit
 
@@ -229,14 +146,6 @@
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  services.openssh = {
-    enable = true;
-    ports = [ 22 ];
-    settings.PasswordAuthentication = false;
-    settings.KbdInteractiveAuthentication = false;
-  };
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
