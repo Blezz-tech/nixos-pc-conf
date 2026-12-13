@@ -89,7 +89,7 @@
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ]; # Внимание: форматирует диск при запуске disko!
-            mountpoint = "/mnt/disk_d";
+            mountpoint = "/run/media/${username}/disk_d";
             mountOptions = [
               "compress=zstd"
               "noatime"
@@ -97,12 +97,11 @@
               "x-gvfs-show"
             ];
             postMountHook = ''
-              chown -R ${username}:users /mnt/mnt/disk_d
+              chown -R ${username}:users /run/media/${username}/disk_d
             '';
           };
         };
       };
     };
   };
-
 }

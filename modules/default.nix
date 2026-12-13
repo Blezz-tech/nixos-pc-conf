@@ -4,5 +4,6 @@
     ./desktop/plasma
     ./pipewire
     ./programs/nh
+    ./fonts.nix
   ];
 }

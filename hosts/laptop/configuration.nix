@@ -20,6 +20,7 @@
     desktop.plasma.enable = true;
     pipewire.enable = true;
     programs.nh.enable = true;
+    fonts.enable = true;
   };
 
   services.udev.extraRules = ''
@@ -49,39 +50,6 @@
 
   # Чтобы не было ошибок
   programs.dconf.enable = true;
-
-  fonts.packages = with pkgs; [
-    cdrkit
-
-    # nerdfonts
-    font-awesome
-    # scientifica
-    pkgs.ocr-a
-
-    # Шрифты paratype
-    paratype-pt-sans
-    paratype-pt-mono
-    paratype-pt-serif
-
-    # Шрифты terminus
-    terminus_font
-
-    # Шрифты noto
-    noto-fonts
-    noto-fonts-cjk-serif
-    noto-fonts-cjk-sans
-    noto-fonts-color-emoji
-
-    # Шрифты windows
-    corefonts
-    vista-fonts
-
-    # Замена шрифтов Windows
-    liberation_ttf
-
-    # Mono
-    hack-font
-  ];
 
   environment.variables.EDITOR = "nvim";
   environment.variables.IHP_EDITOR = "code --goto";
