@@ -1,5 +1,7 @@
 {
   home.shellAliases = {
+    create-all-configs = "find . -type f -not -path '*/.*' -not -name 'flake.lock' -not -name 'all_configs.txt' -exec head -n 99999 {} + > all_configs.txt";
+
     yandex-browser = "distrobox enter yandex -- yandex-browser --ozone-platform=wayland";
     yandex-browser-create = ''
       distrobox create --name yandex --image registry.fedoraproject.org/fedora:latest --yes \
