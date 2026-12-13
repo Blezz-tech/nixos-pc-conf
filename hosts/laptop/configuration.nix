@@ -21,6 +21,7 @@
     pipewire.enable = true;
     programs.nh.enable = true;
     fonts.enable = true;
+    home-manager.enable = true;
   };
 
   services.udev.extraRules = ''
@@ -41,12 +42,6 @@
   #   keyMap = "us";
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
-
-  home-manager.users.${username} = {
-    imports = [
-      ../../home
-    ];
-  };
 
   # Чтобы не было ошибок
   programs.dconf.enable = true;
