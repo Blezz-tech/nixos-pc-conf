@@ -24,12 +24,41 @@
       ];
 
       users.jenya = {
-        files = [ ];
+        files = [
+          ".zsh_history"
+          ".config/kwinoutputconfig.json"
+        ];
 
         directories = [
-          ".local/state/wireplumber"
+          # Личные папки
           "media"
           "downloads"
+
+          # Безопасность и ключи
+          { directory = ".ssh"; mode = "0700"; }
+          { directory = ".gnupg"; mode = "0700"; }
+          ".local/share/kwalletd"
+          ".config/keepassxc"
+
+          # Система и разработка
+          ".local/state/wireplumber"
+          ".local/state/nix"
+          ".local/share/nix"
+          ".local/share/direnv"
+          ".local/share/nvim"
+          ".config/Code"
+
+          # KDE и рабочий стол
+          ".local/share/Trash"
+          ".local/share/baloo"
+
+          # Приложения
+          ".config/vivaldi"
+          ".config/chromium"
+          ".local/share/TelegramDesktop"
+          ".config/qBittorrent"
+          ".local/share/qBittorrent"
+          ".config/obsidian"
         ];
       };
     };
