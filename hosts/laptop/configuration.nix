@@ -116,10 +116,6 @@
     hack-font
   ];
 
-  # nix helper
-  programs.nh.enable = true;
-  programs.nh.flake = "/home/${username}/media/documents/nixos";
-
   environment.variables.EDITOR = "nvim";
   environment.variables.IHP_EDITOR = "code --goto";
   environment.sessionVariables.NIXOS_OZONE_WL = "1";

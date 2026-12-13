@@ -3,5 +3,6 @@
     ./core
     ./desktop/plasma
     ./pipewire
+    ./programs/nh
   ];
 }
