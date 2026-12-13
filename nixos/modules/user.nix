@@ -11,6 +11,17 @@
 
     users.user = {
       isNormalUser = true;
+      packages = [
+        pkgs.google-chrome
+      ];
+      extraGroups = [
+        "networkmanager"
+        "video"
+        "audio"
+        "libvirtd"
+        "scanner" # Для сканирования
+        "lp" # Для печати
+      ];
     };
 
     users.admin = {
