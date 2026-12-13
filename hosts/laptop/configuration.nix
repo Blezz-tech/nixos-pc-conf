@@ -19,6 +19,7 @@
   mySystem = {
     desktop.plasma.enable = true;
     pipewire.enable = true;
+    programs.nh.enable = true;
   };
 
   services.udev.extraRules = ''
@@ -32,10 +33,6 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-
   # Select internationalisation properties.
 
   # console = {
@@ -44,44 +41,14 @@
   #   useXkbConfig = true; # use xkb.options in tty.
   # };
 
-  # Enable Plasma
-  services = {
-    # Optionally enable xserver
-    # xserver.enable = true;
-  };
-
-
-  # Configure keymap in X11
-  # services.xserver.xkb.layout = "us";
-  # services.xserver.xkb.options = "eurosign:e,caps:escape";
-
-  # Enable CUPS to print documents.
-  # services.printing.enable = true;
-
-
-  # Enable touchpad support (enabled default in most desktopManager).
-  # services.libinput.enable = true;
-
   home-manager.users.${username} = {
     imports = [
       ../../home
     ];
   };
 
-
-
   # Чтобы не было ошибок
   programs.dconf.enable = true;
-
-  # programs.firefox.enable = true;
-
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
 
   fonts.packages = with pkgs; [
     cdrkit
@@ -119,14 +86,6 @@
   environment.variables.EDITOR = "nvim";
   environment.variables.IHP_EDITOR = "code --goto";
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
-
-  # List services that you want to enable:
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
 
   # Copy the NixOS configuration file and link it from the resulting system
   # (/run/current-system/configuration.nix). This is useful in case you
