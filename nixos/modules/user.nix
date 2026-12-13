@@ -9,6 +9,17 @@
   users = {
     defaultUserShell = pkgs.zsh;
 
+    users.user = {
+      isNormalUser = true;
+    };
+
+    users.admin = {
+      isNormalUser = true;
+      extraGroups = [
+        "wheel"
+      ];
+    };
+
     users.${username} = {
       isNormalUser = true;
       description = username;
