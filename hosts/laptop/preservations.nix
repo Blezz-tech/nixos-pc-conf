@@ -1,3 +1,4 @@
+{ username, ... }:
 {
   # boot.tmp.cleanOnBoot = true;
 
@@ -23,7 +24,7 @@
         # "/tmp"
       ];
 
-      users.jenya = {
+      users.${username} = {
         files = [
           ".zsh_history"
           ".config/kwinoutputconfig.json"
@@ -35,8 +36,14 @@
           "downloads"
 
           # Безопасность и ключи
-          { directory = ".ssh"; mode = "0700"; }
-          { directory = ".gnupg"; mode = "0700"; }
+          {
+            directory = ".ssh";
+            mode = "0700";
+          }
+          {
+            directory = ".gnupg";
+            mode = "0700";
+          }
           ".local/share/kwalletd"
           ".config/keepassxc"
 

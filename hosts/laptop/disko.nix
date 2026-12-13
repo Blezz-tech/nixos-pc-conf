@@ -1,4 +1,4 @@
-{
+{ username, ... }: {
   fileSystems."/nix".neededForBoot = true;
   fileSystems."/persistent".neededForBoot = true;
 
@@ -97,7 +97,7 @@
               "x-gvfs-show"
             ];
             postMountHook = ''
-              chown -R jenya:users /mnt/mnt/disk_d
+              chown -R ${username}:users /mnt/mnt/disk_d
             '';
           };
         };
