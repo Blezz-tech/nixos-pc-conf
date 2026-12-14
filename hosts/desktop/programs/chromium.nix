@@ -10,6 +10,5 @@
         "zh-CN"
       ];
     };
-    enablePlasmaBrowserIntegration = true;
   };
 }

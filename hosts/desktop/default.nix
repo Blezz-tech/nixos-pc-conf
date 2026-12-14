@@ -5,6 +5,7 @@
 {
   mySystem = {
     core.enable = false;
+    desktop.plasma.enable = true;
     pipewire.enable = true;
   };
   home-manager.users.${username} = {
@@ -34,15 +35,7 @@
     xdgOpenUsePortal = true;
   };
 
-  services.desktopManager.plasma6.enable = true;
-
-  services.displayManager = {
-    plasma-login-manager.enable = true;
-    autoLogin = {
-      enable = true;
-      user = username;
-    };
-  };
+  services.displayManager.autoLogin.enable = true;
 
   powerManagement.enable = true;
   powerManagement.cpuFreqGovernor = "performance";

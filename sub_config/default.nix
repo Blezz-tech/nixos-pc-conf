@@ -240,20 +240,6 @@
 
     # Аудио видео проигрыватели
     vlc
-
-    # Диспеер раздеов дисков
-    kdePackages.partitionmanager
-
-    # Для KDE (Информация о система)
-    aha
-    clinfo
-    # eglinfo
-    # glxinfo # mesa-demos
-    vulkan-tools
-    wayland-utils
-
-    # Для vivaldi
-    kdePackages.kdialog
   ];
 
 

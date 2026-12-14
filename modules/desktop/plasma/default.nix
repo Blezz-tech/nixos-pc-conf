@@ -13,6 +13,7 @@ in
   # Создаем переключатель mySystem.desktop.plasma.enable
   options.mySystem.desktop.plasma = {
     enable = lib.mkEnableOption "KDE Plasma 6 desktop environment";
+    plasma-manager.enable = lib.mkEnableOption "Plasma manager for KDE Plasma 6";
   };
 
   # Всё, что внутри, применится только при enable = true
@@ -23,13 +24,16 @@ in
       displayManager = {
         plasma-login-manager.enable = true;
         autoLogin = {
-          enable = false;
-          user = username;
+          enable = lib.mkDefault false;
+          user = lib.mkDefault username;
         };
       };
     };
 
-    # Отключаем лишние компоненты KDE (почту/органайзер)
+    # plasma6 ставит programs.kde-pim.enable = mkDefault true (nixpkgs/nixos/modules/
+    # services/desktop-managers/plasma6.nix), и тогда прилетает весь KDE PIM:
+    # akonadi, kmail, kontact, korganizer, akregator (~178 МиБ). Явный false это
+    # перекрывает. Без этой строки набор пакетов системы вырастет
     programs.kde-pim.enable = false;
 
     # Интеграция браузеров с Plasma
@@ -48,11 +52,13 @@ in
 
     programs.partition-manager.enable = true;
 
-    # Автоматически подключаем пользовательские настройки Plasma в Home Manager
-    home-manager.users.${username} = {
-      imports = [
-        ./plasma.nix
-      ];
+    home-manager = lib.mkIf cfg.plasma-manager.enable {
+      # Автоматически подключаем пользовательские настройки Plasma в Home Manager
+      users.${username} = {
+        imports = [
+          ./plasma.nix
+        ];
+      };
     };
   };
 }
