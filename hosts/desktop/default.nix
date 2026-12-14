@@ -3,12 +3,15 @@
   ...
 }:
 {
-  mySystem.core.enable = false;
-    home-manager.users.${username} = {
-      imports = [
-        ../../home
-      ];
-    };
+  mySystem = {
+    core.enable = false;
+    pipewire.enable = true;
+  };
+  home-manager.users.${username} = {
+    imports = [
+      ../../home
+    ];
+  };
 
   imports = [
     ./modules
