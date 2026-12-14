@@ -16,7 +16,7 @@ in
   config = lib.mkIf cfg.enable {
     home-manager.users.${username} = {
       imports = [
-        ../home
+        ./home
       ];
     };
   };
