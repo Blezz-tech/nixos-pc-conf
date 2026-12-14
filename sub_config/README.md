@@ -63,3 +63,43 @@ nix
 Хотите, я помогу:
 • Настроить автоматический импорт всех подпапок в modules/default.nix (чтобы не прописывать каждый новый файл вручную)
 • Разбить ваш текущий hosts/laptop/configuration.nix на первые базовые модули (core/, hardware/, desktop/)?
+
+
+# nixos-conf
+
+
+# ГЛАВНОЕ
+
+ИСПОЛЬЗОВАТЬ ВЕРСИЮ 24.05
+
+а потом последовательно обновлять, исправляя изменения конфигурации
+
+## Временно отключено
+
+1. cataclysm-dda
+2. easyocr
+
+## add to main contig
+
+```
+tesseract
+kdePackages.qrca
+```
+
+```nix
+services.displayManager = {
+  defaultSession = "plasma";
+  sddm.wayland.enable = true;
+  sddm.enable = true;
+  # plasma-login-manager.enable = true;
+  autoLogin = {
+    enable = false;
+    user = "jenya";
+  };
+  # Enable touchpad support (enabled default in most desktopManager).
+  # libinput.enable = true;
+};
+```
+
+
+easyatag add to main conf

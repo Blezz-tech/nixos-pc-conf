@@ -1,3 +1,6 @@
+let
+  font = "Hack";
+in
 {
   programs.alacritty = {
     enable = true;
@@ -10,10 +13,10 @@
       # window.padding = { x = 5; y = 5; };
       font = {
         size = 10.0;
-        normal.family = "Hack";
-        bold.family = "Hack";
-        italic.family = "Hack";
-        bold_italic.family = "Hack";
+        normal.family = font;
+        bold.family = font;
+        italic.family = font;
+        bold_italic.family = font;
       };
       scrolling.multiplier = 5;
       selection.save_to_clipboard = true;
