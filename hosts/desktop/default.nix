@@ -3,6 +3,13 @@
   ...
 }:
 {
+  mySystem.core.enable = false;
+    home-manager.users.${username} = {
+      imports = [
+        ../../home
+      ];
+    };
+
   imports = [
     ./modules
     ./services

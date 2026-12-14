@@ -1,8 +1,8 @@
-{ inputs, username }:
+{ inputs, username, libx }:
 
 hostName: extraModules:
 inputs.nixpkgs.lib.nixosSystem {
-  specialArgs = { inherit inputs username hostName; };
+  specialArgs = { inherit inputs username hostName libx; };
   modules = [
     inputs.disko.nixosModules.disko
     inputs.preservation.nixosModules.default
@@ -13,13 +13,11 @@ inputs.nixpkgs.lib.nixosSystem {
         useGlobalPkgs = true;
         useUserPackages = true;
         backupFileExtension = "backup";
-        extraSpecialArgs = { inherit inputs username hostName; };
+        extraSpecialArgs = { inherit inputs username hostName libx; };
       };
     }
     ../modules
     ../hosts/${hostName}
-    ../hosts/${hostName}/preservations.nix
-    ../hosts/${hostName}/disko.nix
   ]
   ++ extraModules;
 }
