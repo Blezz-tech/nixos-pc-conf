@@ -7,7 +7,7 @@
     pkgs.blezz-pkgs.MURMUR.PYCHARM
     pkgs.blezz-pkgs.totk-pc-recomp
     pkgs.asciinema
-    pkgs.blezz-pkgs.chromium-gost
+    # pkgs.blezz-pkgs.chromium-gost
     pkgs.distrobox
     pkgs.strawberry
     pkgs.nixpkgs-track
