@@ -18,7 +18,7 @@
         "networkmanager"
         "video"
         "audio"
-        "libvirtd"
+        # "libvirtd"
         "scanner" # Для сканирования
         "lp" # Для печати
       ];
@@ -39,7 +39,7 @@
         "wheel"
         "video"
         "audio"
-        "libvirtd"
+        # "libvirtd"
         "corectrl"
         "scanner" # Для сканирования
         "lp" # Для печати
