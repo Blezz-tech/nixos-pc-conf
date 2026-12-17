@@ -18,7 +18,7 @@
       enable = true;
 
       # Proton
-      protontricks.enable = true;
+      # protontricks.enable = true;
 
       # Enable Game Scope
       # gamescopeSession.enable = true;
