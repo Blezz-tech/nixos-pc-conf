@@ -6,7 +6,7 @@
     bun.enable = true;
     java.enable = true;
     fastfetch.enable = true;
-    freetube.enable = true;
+    # freetube.enable = true;
     pandoc.enable = true;
     yt-dlp.enable = true;
 
