@@ -194,7 +194,7 @@ in
     google-chrome
     jdk
     ffmpeg-full
-    rar
+    # rar
     # vcmi
     unrar-free
     kdePackages.kio-gdrive
