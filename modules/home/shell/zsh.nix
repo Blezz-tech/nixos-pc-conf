@@ -9,10 +9,6 @@
       # Возращение НОРМАЛЬНОГО поведения в zsh для Ctrl + Arrow Left/Right
       bindkey "^[[1;5C" forward-word
       bindkey "^[[1;5D" backward-word
-
-      sops-edit() {
-        SOPS_AGE_KEY=$(age -d ~/.config/sops/age/keys.txt.age) sops "$@"
-      }
     '';
 
     oh-my-zsh = {
@@ -21,7 +17,7 @@
       theme = "agnoster";
     };
   };
-
+  
   # programs.bash = {
   #   enable = true;
   #   enableCompletion = true;
