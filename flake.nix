@@ -2,7 +2,7 @@
   description = "Jenya NixOS Flake Configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable-small";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     preservation.url = "github:nix-community/preservation";
 
