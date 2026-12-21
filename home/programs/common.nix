@@ -15,6 +15,7 @@
     pkgs.sioyek
     pkgs.smartmontools
     pkgs.age
+    pkgs.sops
     pkgs.sequoia-sq               # Основной CLI-интерфейс (sq)
     # pkgs.sequoia-chameleon-gnupg  # Предоставляет бинарник gpg-sq для Git
     # sequoia-git            # Раскомментируйте, если нужны политики sq-git
