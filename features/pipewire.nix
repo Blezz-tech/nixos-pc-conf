@@ -1,37 +1,23 @@
+# features/pipewire.nix
+{ ... }:
 {
-  config,
-  lib,
-  pkgs,
-  username,
-  ...
-}:
-let
-  cfg = config.mySystem.pipewire;
-in
-{
-  # Создаем переключатель mySystem.desktop.plasma.enable
-  options.mySystem.pipewire = {
-    enable = lib.mkEnableOption "Pipiwire";
-  };
-
-  config = lib.mkIf cfg.enable {
+  flake.modules.nixos.pipewire = {
     # Enable sound with pipewire.
     services.pulseaudio.enable = false;
     security.rtkit.enable = true;
+
     services.pipewire = {
       enable = true;
-
       audio.enable = true;
 
       alsa.enable = true;
       alsa.support32Bit = true;
 
       pulse.enable = true;
-
       wireplumber.enable = true;
 
       # If you want to use JACK applications, uncomment this
-      # jack.enable = true;ue;
+      # jack.enable = true;
     };
   };
 }

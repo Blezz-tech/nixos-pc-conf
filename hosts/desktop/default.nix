@@ -5,7 +5,6 @@
 {
   mySystem = {
     core.enable = false;
-    pipewire.enable = true;
   };
   home-manager.users.${username} = {
     imports = [

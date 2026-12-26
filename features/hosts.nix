@@ -25,6 +25,7 @@ in
 
       # Сюда добавляете новые системные фичи из features/
       nixosFeatures.plasma
+      nixosFeatures.pipewire
 
       # А так подключаются новые фичи Home Manager
       {
@@ -39,6 +40,7 @@ in
       inputs.proxy-suite.nixosModules.default
 
       nixosFeatures.plasma
+      nixosFeatures.pipewire
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma

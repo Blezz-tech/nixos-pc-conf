@@ -18,9 +18,6 @@
   ];
 
   mySystem = {
-    desktop.plasma.enable = true;
-    desktop.plasma.plasma-manager.enable = true;
-    pipewire.enable = true;
     programs.nh.enable = true;
     fonts.enable = true;
     home-manager.enable = true;
