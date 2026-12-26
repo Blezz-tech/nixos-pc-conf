@@ -3,8 +3,9 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-
     preservation.url = "github:nix-community/preservation";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:vic/import-tree";
 
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
@@ -31,31 +32,16 @@
     # nur.url = "github:nix-community/NUR";
     # nur.inputs.nixpkgs.follows = "nixpkgs";
   };
-  outputs =
-    {
-      self,
-      nixpkgs,
-      ...
-    }@inputs:
-    let
-      username = "jenya";
-      lib = nixpkgs.lib;
-      libx.allModules =
-        dir:
-        lib.filter (path: lib.hasSuffix ".nix" (toString path) && baseNameOf path != "default.nix") (
-          lib.filesystem.listFilesRecursive dir
-        );
-      mkHost = import ./lib/mkHost.nix { inherit inputs username libx; };
-    in
-    {
-      nixosConfigurations = {
-        desktop = mkHost "desktop" [
-          inputs.zapret-discord-youtube.nixosModules.withTestTools
-          inputs.proxy-suite.nixosModules.default
-        ];
-        laptop = mkHost "laptop" [
-          inputs.proxy-suite.nixosModules.default
-         ];
-      };
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" ];
+
+      imports = [
+        # Включает пространство flake.modules.{nixos,homeManager}
+        inputs.flake-parts.flakeModules.modules
+        # Новые модули в стиле Dendritic будут лежать в ./features
+        # (папка ./modules пока остаётся для старого кода, чтобы ничего не сломать)
+        (inputs.import-tree ./features)
+      ];
     };
 }

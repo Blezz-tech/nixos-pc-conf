@@ -1,0 +1,42 @@
+{ config, inputs, ... }:
+let
+  username = "jenya";
+  lib = inputs.nixpkgs.lib;
+
+  # Оставляем временно для старых модулей, пока не перенесёте их в features/
+  libx.allModules =
+    dir:
+    lib.filter (path: lib.hasSuffix ".nix" (toString path) && baseNameOf path != "default.nix") (
+      lib.filesystem.listFilesRecursive dir
+    );
+
+  mkHost = import ../lib/mkHost.nix { inherit inputs username libx; };
+
+  # Ссылки на новые модули из папки features/
+  nixosFeatures = config.flake.modules.nixos;
+  hmFeatures = config.flake.modules.homeManager;
+in
+{
+  flake.nixosConfigurations = {
+    desktop = mkHost "desktop" [
+      # Внешние модули
+      inputs.proxy-suite.nixosModules.default
+      # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
+
+      # Сюда добавляете новые системные фичи из features/
+      # nixosFeatures.plasma
+
+      # А так подключаются новые фичи Home Manager
+      {
+        home-manager.users.${username}.imports = [
+          # hmFeatures.plasma
+          # hmFeatures.plasma-manager
+        ];
+      }
+    ];
+
+    laptop = mkHost "laptop" [
+      inputs.proxy-suite.nixosModules.default
+    ];
+  };
+}
