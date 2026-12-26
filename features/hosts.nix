@@ -43,6 +43,8 @@ in
       nixosFeatures.gnupg
       nixosFeatures.nixpkgs
       nixosFeatures.boot
+      nixosFeatures.zsh
+      nixosFeatures.users-pc
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
@@ -72,6 +74,7 @@ in
       nixosFeatures.openssh
       nixosFeatures.fwupd
       nixosFeatures.podman
+      nixosFeatures.zsh
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma-manager

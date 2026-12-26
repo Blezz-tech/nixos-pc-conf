@@ -3,6 +3,8 @@
 # home/programs/, а те, у которых есть модуль NixOS, — в nixos/programs/.
 { pkgs, ... }: {
   environment.systemPackages = [
+    pkgs.google-chrome
+
     # Диагностика и восстановление дисков
     pkgs.testdisk-qt # восстановление таблиц разделов
     pkgs.ddrescue # побитовое копирование с обходом бэд-блоков
