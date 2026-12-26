@@ -27,10 +27,14 @@
     };
 
   flake.modules.nixos.networking-laptop = {
-    networking.firewall = {
-      enable = true;
-      # allowedTCPPorts = [ ];
-      # allowedUDPPorts = [ ];
+    networking = {
+      networkmanager.enable = true;
+      firewall = {
+        enable = true;
+        # allowedTCPPorts = [ ];
+        # allowedUDPPorts = [ ];
+      };
+
     };
   };
 }
