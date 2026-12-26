@@ -39,6 +39,8 @@ in
       nixosFeatures.console
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
+      # nixosFeatures.waydroid # временно выключено
+      # nixosFeatures.libvirt # временно выключено
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
