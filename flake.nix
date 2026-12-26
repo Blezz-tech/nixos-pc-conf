@@ -53,7 +53,9 @@
           inputs.zapret-discord-youtube.nixosModules.withTestTools
           inputs.proxy-suite.nixosModules.default
         ];
-        laptop = mkHost "laptop" [ ];
+        laptop = mkHost "laptop" [
+          inputs.proxy-suite.nixosModules.default
+         ];
       };
     };
 }

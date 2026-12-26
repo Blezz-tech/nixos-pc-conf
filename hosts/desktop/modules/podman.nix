@@ -4,7 +4,7 @@
   virtualisation = {
     podman = {
       enable = true;
-      dockerCompat = true;
+      # dockerCompat = true;
       defaultNetwork.settings.dns_enabled = true;
     };
   };
@@ -18,12 +18,12 @@
     pkgs.podman-desktop
   ];
 
-  environment.variables = {
-    DOCKER_HOST = "unix:///run/user/1000/podman/podman.sock";
-  };
+  # environment.variables = {
+  #   DOCKER_HOST = "unix:///run/user/1000/podman/podman.sock";
+  # };
 
-  environment.shellAliases = {
-    docker = "podman";
-    docker-compose = "podman-compose";
-  };
+  # environment.shellAliases = {
+  #   docker = "podman";
+  #   docker-compose = "podman-compose";
+  # };
 }
