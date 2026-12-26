@@ -3,7 +3,7 @@
   home.packages = [
     pkgs.qbittorrent # торрент-клиент
 
-    pkgs.drawio # диаграммы
+    # pkgs.drawio # диаграммы
     pkgs.sigil # редактор epub
 
     pkgs.imagemagick # convert: конвертация и пакетная обработка картинок
