@@ -41,6 +41,7 @@ in
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
       # nixosFeatures.libvirt # временно выключено
+      # nixosFeatures.opentabletdriver # временно выключено
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
