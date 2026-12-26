@@ -37,6 +37,7 @@ in
       nixosFeatures.fwupd
       nixosFeatures.podman
       nixosFeatures.console
+      nixosFeatures.chromium
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
