@@ -1,4 +1,4 @@
-# features/networking-pc.nix
+# features/networking.nix
 { ... }:
 {
   flake.modules.nixos.networking-pc =
@@ -25,4 +25,12 @@
         '';
       };
     };
+
+  flake.modules.nixos.networking-laptop = {
+    networking.firewall = {
+      enable = true;
+      # allowedTCPPorts = [ ];
+      # allowedUDPPorts = [ ];
+    };
+  };
 }
