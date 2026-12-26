@@ -38,6 +38,8 @@ in
       nixosFeatures.podman
       nixosFeatures.console
       nixosFeatures.chromium
+      nixosFeatures.desktop-utils
+      nixosFeatures.corectrl
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
