@@ -19,11 +19,10 @@ in
 {
   flake.nixosConfigurations = {
     desktop = mkHost "desktop" [
-      # Внешние модули
       inputs.proxy-suite.nixosModules.default
       # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
 
-      # Сюда добавляете новые системные фичи из features/
+      nixosFeatures.nix
       nixosFeatures.networking-pc
       nixosFeatures.plasma
       nixosFeatures.pipewire
@@ -40,6 +39,7 @@ in
     laptop = mkHost "laptop" [
       inputs.proxy-suite.nixosModules.default
 
+      nixosFeatures.nix
       nixosFeatures.networking-laptop
       nixosFeatures.plasma
       nixosFeatures.pipewire
