@@ -48,6 +48,7 @@ in
       nixosFeatures.proxy-suite
       nixosFeatures.locale
       nixosFeatures.locale-ru
+      nixosFeatures.openssh
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma

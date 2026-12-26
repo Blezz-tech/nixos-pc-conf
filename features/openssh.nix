@@ -1,9 +1,7 @@
-{ config, lib, ... }:
-let
-  cfg = config.mySystem.core;
-in
+# features/openssh.nix
+{ ... }:
 {
-  config = lib.mkIf cfg.enable {
+  flake.modules.nixos.openssh = {
     services.openssh = {
       enable = true;
       ports = [ 22 ];
