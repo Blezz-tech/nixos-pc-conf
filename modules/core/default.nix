@@ -6,7 +6,6 @@
     ./nix.nix
     ./packages.nix
     ./users.nix
-    ./firewall.nix
   ];
 
   options.mySystem.core = {

@@ -1,10 +1,7 @@
-{ config, lib, ... }:
-let
-  cfg = config.mySystem.core;
-in
+# features/networking-laptop.nix
+{ ... }:
 {
-  config = lib.mkIf cfg.enable {
-
+  flake.modules.nixos.networking-laptop = {
     networking.firewall = {
       enable = true;
       # allowedTCPPorts = [ ];

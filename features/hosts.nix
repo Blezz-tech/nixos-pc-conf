@@ -24,6 +24,7 @@ in
       # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
 
       # Сюда добавляете новые системные фичи из features/
+      nixosFeatures.networking-pc
       nixosFeatures.plasma
       nixosFeatures.pipewire
 
@@ -39,6 +40,7 @@ in
     laptop = mkHost "laptop" [
       inputs.proxy-suite.nixosModules.default
 
+      nixosFeatures.networking-laptop
       nixosFeatures.plasma
       nixosFeatures.pipewire
       nixosFeatures.fonts
