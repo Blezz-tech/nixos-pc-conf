@@ -41,6 +41,7 @@ in
 
       nixosFeatures.plasma
       nixosFeatures.pipewire
+      nixosFeatures.fonts
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma

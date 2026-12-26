@@ -19,7 +19,6 @@
 
   mySystem = {
     programs.nh.enable = true;
-    fonts.enable = true;
     home-manager.enable = true;
   };
 
