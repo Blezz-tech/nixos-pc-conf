@@ -34,6 +34,7 @@ in
       nixosFeatures.psd
       nixosFeatures.fwupd
       nixosFeatures.podman
+      nixosFeatures.console
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
