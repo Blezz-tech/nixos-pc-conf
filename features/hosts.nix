@@ -30,6 +30,7 @@ in
       nixosFeatures.locale
       nixosFeatures.locale-ru
       nixosFeatures.nix-ld
+      nixosFeatures.gaming
 
       # А так подключаются новые фичи Home Manager
       {
