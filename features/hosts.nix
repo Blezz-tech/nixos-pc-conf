@@ -38,6 +38,7 @@ in
       nixosFeatures.podman
       nixosFeatures.console
       # nixosFeatures.printing # временно выключено
+      # nixosFeatures.mtr # временно выключено
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
