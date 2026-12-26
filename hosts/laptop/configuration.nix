@@ -18,7 +18,6 @@
   ];
 
   mySystem = {
-    programs.nh.enable = true;
     home-manager.enable = true;
   };
 

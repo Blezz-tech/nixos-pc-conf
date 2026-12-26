@@ -21,6 +21,7 @@ in
     desktop = mkHost "desktop" [
       # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
       nixosFeatures.nix
+      nixosFeatures.nh
       nixosFeatures.networking-pc
       nixosFeatures.plasma
       nixosFeatures.bluetooth
@@ -40,6 +41,7 @@ in
 
     laptop = mkHost "laptop" [
       nixosFeatures.nix
+      nixosFeatures.nh
       nixosFeatures.networking-laptop
       nixosFeatures.plasma
       nixosFeatures.bluetooth
