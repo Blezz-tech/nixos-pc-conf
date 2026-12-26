@@ -26,8 +26,12 @@
       # Интеграция браузеров с Plasma
       programs.chromium.enablePlasmaBrowserIntegration = true;
 
+      # Wayland-режим для Electron-приложений (VS Code, Discord, Obsidian)
+      environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
       # Системные утилиты и диагностика графики/Wayland для KDE
       environment.systemPackages = with pkgs; [
+        wl-clipboard # Общий буфер обмена Wayland (нужен для nvim, терминала и т.д.)
         kdePackages.kdialog
         aha
         clinfo
