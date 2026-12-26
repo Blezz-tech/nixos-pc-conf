@@ -14,7 +14,6 @@
 
   imports = [
     ./modules
-    ./services
     ./programs
     ./hardware-configuration.nix
     ./overlays

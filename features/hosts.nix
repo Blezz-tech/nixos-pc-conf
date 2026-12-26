@@ -32,6 +32,7 @@ in
       nixosFeatures.nix-ld
       nixosFeatures.gaming
       nixosFeatures.psd
+      nixosFeatures.fwupd
 
       # А так подключаются новые фичи Home Manager
       {
@@ -54,6 +55,7 @@ in
       nixosFeatures.locale
       nixosFeatures.locale-ru
       nixosFeatures.openssh
+      nixosFeatures.fwupd
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma
