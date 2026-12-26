@@ -31,6 +31,7 @@ in
       nixosFeatures.locale-ru
       nixosFeatures.nix-ld
       nixosFeatures.gaming
+      nixosFeatures.psd
 
       # А так подключаются новые фичи Home Manager
       {
