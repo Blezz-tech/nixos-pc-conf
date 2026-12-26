@@ -59,7 +59,6 @@ in
       nixosFeatures.podman
       {
         home-manager.users.${username}.imports = [
-          hmFeatures.plasma
           hmFeatures.plasma-manager
           hmFeatures.podman
         ];
