@@ -19,7 +19,6 @@
     ./hardware-configuration.nix
     ./overlays
     ./packages.nix
-    ./proxy-suite.nix
   ];
 
   time.timeZone = "Europe/Moscow";

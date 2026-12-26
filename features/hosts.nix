@@ -19,9 +19,7 @@ in
 {
   flake.nixosConfigurations = {
     desktop = mkHost "desktop" [
-      inputs.proxy-suite.nixosModules.default
       # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
-
       nixosFeatures.nix
       nixosFeatures.networking-pc
       nixosFeatures.plasma
@@ -41,8 +39,6 @@ in
     ];
 
     laptop = mkHost "laptop" [
-      inputs.proxy-suite.nixosModules.default
-
       nixosFeatures.nix
       nixosFeatures.networking-laptop
       nixosFeatures.plasma
