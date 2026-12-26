@@ -28,6 +28,8 @@ in
       nixosFeatures.bluetooth
       nixosFeatures.pipewire
       nixosFeatures.proxy-suite
+      nixosFeatures.locale
+      nixosFeatures.locale-ru
 
       # А так подключаются новые фичи Home Manager
       {
@@ -48,6 +50,8 @@ in
       nixosFeatures.pipewire
       nixosFeatures.fonts
       nixosFeatures.proxy-suite
+      nixosFeatures.locale
+      nixosFeatures.locale-ru
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma

@@ -1,7 +1,6 @@
 { lib, ... }:
 {
   imports = [
-    ./locale.nix
     ./network.nix
     ./packages.nix
     ./users.nix
