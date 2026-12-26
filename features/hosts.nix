@@ -41,6 +41,7 @@ in
       nixosFeatures.desktop-utils
       nixosFeatures.corectrl
       nixosFeatures.gnupg
+      nixosFeatures.nixpkgs
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
