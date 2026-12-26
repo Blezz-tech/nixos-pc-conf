@@ -29,6 +29,7 @@ in
       nixosFeatures.proxy-suite
       nixosFeatures.locale
       nixosFeatures.locale-ru
+      nixosFeatures.nix-ld
 
       # А так подключаются новые фичи Home Manager
       {
