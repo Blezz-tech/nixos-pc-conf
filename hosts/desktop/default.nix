@@ -5,7 +5,6 @@
 {
   mySystem = {
     core.enable = false;
-    desktop.plasma.enable = true;
     pipewire.enable = true;
   };
   home-manager.users.${username} = {

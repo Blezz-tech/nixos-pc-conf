@@ -24,7 +24,7 @@ in
       # inputs.zapret-discord-youtube.nixosModules.withTestTools # раскомментируйте input в flake.nix, если нужно
 
       # Сюда добавляете новые системные фичи из features/
-      # nixosFeatures.plasma
+      nixosFeatures.plasma
 
       # А так подключаются новые фичи Home Manager
       {
@@ -37,6 +37,14 @@ in
 
     laptop = mkHost "laptop" [
       inputs.proxy-suite.nixosModules.default
+
+      nixosFeatures.plasma
+      {
+        home-manager.users.${username}.imports = [
+          hmFeatures.plasma
+          hmFeatures.plasma-manager
+        ];
+      }
     ];
   };
 }
