@@ -26,6 +26,8 @@ in
       nixosFeatures.plasma
       nixosFeatures.bluetooth
       nixosFeatures.pipewire
+      nixosFeatures.fonts
+      nixosFeatures.fonts-extra
       nixosFeatures.proxy-suite
       nixosFeatures.locale
       nixosFeatures.locale-ru
