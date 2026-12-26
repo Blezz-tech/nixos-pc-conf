@@ -37,6 +37,7 @@ in
       nixosFeatures.fwupd
       nixosFeatures.podman
       nixosFeatures.console
+      # nixosFeatures.printing # временно выключено
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
