@@ -14,7 +14,6 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware.nix
-    ../desktop/modules/podman.nix
   ];
 
   mySystem = {
@@ -22,10 +21,6 @@
   };
 
   home-manager.users.${username} = {
-    home.sessionVariables = {
-      DOCKER_HOST = "unix://\${XDG_RUNTIME_DIR}/podman/podman.sock";
-    };
-
     programs.direnv = {
       enable = true;
       enableZshIntegration = true;

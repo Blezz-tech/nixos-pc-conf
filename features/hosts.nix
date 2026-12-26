@@ -33,12 +33,12 @@ in
       nixosFeatures.gaming
       nixosFeatures.psd
       nixosFeatures.fwupd
-
-      # А так подключаются новые фичи Home Manager
+      nixosFeatures.podman
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
           # hmFeatures.plasma-manager
+          hmFeatures.podman
         ];
       }
     ];
@@ -56,10 +56,12 @@ in
       nixosFeatures.locale-ru
       nixosFeatures.openssh
       nixosFeatures.fwupd
+      nixosFeatures.podman
       {
         home-manager.users.${username}.imports = [
           hmFeatures.plasma
           hmFeatures.plasma-manager
+          hmFeatures.podman
         ];
       }
     ];
