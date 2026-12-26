@@ -25,6 +25,7 @@ in
       nixosFeatures.nix
       nixosFeatures.networking-pc
       nixosFeatures.plasma
+      nixosFeatures.bluetooth
       nixosFeatures.pipewire
 
       # А так подключаются новые фичи Home Manager
@@ -42,6 +43,7 @@ in
       nixosFeatures.nix
       nixosFeatures.networking-laptop
       nixosFeatures.plasma
+      nixosFeatures.bluetooth
       nixosFeatures.pipewire
       nixosFeatures.fonts
       {
