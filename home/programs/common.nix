@@ -69,6 +69,7 @@
     pkgs.file
     pkgs.which
     pkgs.cowsay
+    pkgs.exfatprogs
 
     ## Система
     pkgs.pciutils # lspci
