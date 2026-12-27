@@ -9,7 +9,7 @@
       lfs.enable = true;
       package = pkgs.gitFull;
 
-      signing.key = "303FA04C0E6FBCD4";
+      signing.key = "303FA04C0E6FBCD4!";
       signing.signByDefault = true;
       settings = {
 
