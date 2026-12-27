@@ -13,7 +13,6 @@
   };
 
   imports = [
-    ./modules
     ./hardware-configuration.nix
     ./overlays
     ./packages.nix

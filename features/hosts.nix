@@ -46,6 +46,7 @@ in
       nixosFeatures.zsh
       nixosFeatures.users-pc
       nixosFeatures.yubikey
+      nixosFeatures.editor
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
@@ -58,6 +59,7 @@ in
           # hmFeatures.plasma-manager
           hmFeatures.podman
           hmFeatures.yubikey
+          hmFeatures.editor
         ];
       }
     ];
