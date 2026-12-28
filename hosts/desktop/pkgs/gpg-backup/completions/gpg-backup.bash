@@ -4,7 +4,7 @@ _gpg_backup_completions() {
   prev="${COMP_WORDS[COMP_CWORD-1]}"
 
   if [[ ${COMP_CWORD} -eq 1 ]]; then
-    COMPREPLY=( $(compgen -W "create check restore" -- "${cur}") )
+    COMPREPLY=( $(compgen -W "create check restore clean-master" -- "${cur}") )
     return 0
   fi
 

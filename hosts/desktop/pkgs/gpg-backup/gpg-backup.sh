@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_DEST="/run/media/${USER}/EF31-F133"
-DEFAULT_KEY="78E9CCD7CF92CD8F"
+DEFAULT_DEST="${GPG_BACKUP_DEST:-/run/media/${USER}/EF31-F133}"
+DEFAULT_KEY="${GPG_BACKUP_KEY:-78E9CCD7CF92CD8F}"
 
 usage() {
   cat <<EOF
@@ -12,6 +12,7 @@ usage() {
   create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап GnuPG (по умолчанию: $DEFAULT_DEST)
   check  <файл_бэкапа.tar.gz.gpg>        Проверить архив и вывести список файлов без распаковки
   restore <файл_бэкапа.tar.gz.gpg>       Восстановить ключи и уровни доверия из бэкапа
+  clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
 EOF
 }
 
@@ -76,6 +77,45 @@ cmd_restore() {
   echo "Готово! Ключи успешно импортированы, временные файлы очищены."
 }
 
+cmd_clean_master() {
+  local key_id="${1:-$DEFAULT_KEY}"
+
+  local fpr
+  fpr=$(gpg --with-colons --list-secret-keys "$key_id" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
+
+  if [[ -z "$fpr" ]]; then
+    echo "Ошибка: закрытый ключ '$key_id' не найден в локальной связке." >&2
+    exit 1
+  fi
+
+  echo "ВНИМАНИЕ! Будут удалены локальные закрытые ключи (мастер-ключ и локальные подключи) для:"
+  echo "  ID: $key_id (Отпечаток: $fpr)"
+  echo "Убедитесь, что вы уже сделали и проверили бэкап, а YubiKey подключён к ПК."
+  read -r -p "Введите 'yes' для подтверждения: " confirm
+
+  if [[ "$confirm" != "yes" ]]; then
+    echo "Отменено."
+    exit 0
+  fi
+
+  local tmp_dir
+  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-clean.XXXXXX")
+  trap 'rm -rf "$tmp_dir"' EXIT
+
+  echo "1/3 Сохранение публичного ключа во временную папку в RAM..."
+  gpg --armor --export "$fpr" > "$tmp_dir/pub.asc"
+
+  echo "2/3 Удаление локальных закрытых ключей..."
+  gpg --batch --yes --delete-secret-keys "$fpr"
+
+  echo "3/3 Восстановление публичного ключа и привязка YubiKey..."
+  gpg --import "$tmp_dir/pub.asc"
+  gpg --card-status >/dev/null
+
+  echo "Готово! Текущий статус секретных ключей:"
+  gpg -K "$key_id"
+}
+
 case "${1:-}" in
   create)
     shift
@@ -88,6 +128,10 @@ case "${1:-}" in
   restore)
     shift
     cmd_restore "$@"
+    ;;
+  clean-master)
+    shift
+    cmd_clean_master "$@"
     ;;
   -h|--help|help|"")
     usage

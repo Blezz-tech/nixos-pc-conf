@@ -7,6 +7,7 @@
   gnutar,
   gzip,
   coreutils,
+  gawk,
 }:
 
 stdenvNoCC.mkDerivation {
@@ -38,8 +39,10 @@ stdenvNoCC.mkDerivation {
           gnutar
           gzip
           coreutils
+          gawk
         ]
       }
+
 
     installShellCompletion --cmd gpg-backup \
       --bash completions/gpg-backup.bash \
