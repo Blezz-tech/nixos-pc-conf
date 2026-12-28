@@ -1,0 +1,31 @@
+#compdef gpg-backup
+
+_gpg-backup() {
+  local -a subcmds
+  subcmds=(
+    'create:Создать зашифрованный бэкап GnuPG на флешку'
+    'check:Проверить целостность и состав бэкапа'
+    'restore:Восстановить закрытые ключи из бэкапа'
+  )
+
+  if (( CURRENT == 2 )); then
+    _describe 'команда' subcmds
+    return
+  fi
+
+  case "$words[2]" in
+    create)
+      if (( CURRENT == 3 )); then
+        _files -/ -W "/run/media/$USER"
+        _files -/
+      fi
+      ;;
+    check|restore)
+      if (( CURRENT == 3 )); then
+        _files -g '*.gpg'
+      fi
+      ;;
+  esac
+}
+
+_gpg-backup "$@"

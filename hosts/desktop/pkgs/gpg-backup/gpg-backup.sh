@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DEFAULT_DEST="/run/media/${USER}/EF31-F133"
+DEFAULT_KEY="78E9CCD7CF92CD8F"
+
+usage() {
+  cat <<EOF
+Использование: gpg-backup <команда> [аргументы]
+
+Команды:
+  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап GnuPG (по умолчанию: $DEFAULT_DEST)
+  check  <файл_бэкапа.tar.gz.gpg>        Проверить архив и вывести список файлов без распаковки
+  restore <файл_бэкапа.tar.gz.gpg>       Восстановить ключи и уровни доверия из бэкапа
+EOF
+}
+
+cmd_create() {
+  local dest_dir="${1:-$DEFAULT_DEST}"
+  local key_id="${2:-$DEFAULT_KEY}"
+
+  if [[ ! -d "$dest_dir" ]]; then
+    echo "Ошибка: директория назначения '$dest_dir' не найдена. Проверьте, примонтирована ли флешка." >&2
+    exit 1
+  fi
+
+  local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.gz.gpg"
+  local tmp_dir
+  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-backup.XXXXXX")
+  trap 'rm -rf "$tmp_dir"' EXIT
+
+  echo "1/3 Экспорт секретных, открытых ключей и уровней доверия..."
+  gpg --armor --export-secret-keys > "$tmp_dir/all-secret-keys.asc"
+  gpg --armor --export > "$tmp_dir/all-public-keys.asc"
+  gpg --export-ownertrust > "$tmp_dir/ownertrust.txt"
+
+  echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
+  gpg --armor --gen-revoke "$key_id" > "$tmp_dir/revocation-cert.asc"
+
+  echo "3/3 Упаковка и шифрование архива в $out_file..."
+  tar -czf - -C "$tmp_dir" . | gpg --symmetric --cipher-algo AES256 -o "$out_file"
+  sync
+
+  echo "Готово! Бэкап успешно сохранён: $out_file"
+}
+
+cmd_check() {
+  local archive="${1:-}"
+  if [[ -z "$archive" || ! -f "$archive" ]]; then
+    echo "Ошибка: укажите существующий файл бэкапа (*.tar.gz.gpg)." >&2
+    exit 1
+  fi
+
+  gpg --decrypt "$archive" | tar -tzvf -
+}
+
+cmd_restore() {
+  local archive="${1:-}"
+  if [[ -z "$archive" || ! -f "$archive" ]]; then
+    echo "Ошибка: укажите существующий файл бэкапа (*.tar.gz.gpg)." >&2
+    exit 1
+  fi
+
+  local tmp_dir
+  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-restore.XXXXXX")
+  trap 'rm -rf "$tmp_dir"' EXIT
+
+  echo "1/2 Расшифровка и распаковка в оперативную память..."
+  gpg --decrypt "$archive" | tar -xzf - -C "$tmp_dir"
+
+  echo "2/2 Импорт закрытых ключей и уровней доверия..."
+  gpg --import "$tmp_dir/all-secret-keys.asc"
+  [[ -f "$tmp_dir/all-public-keys.asc" ]] && gpg --import "$tmp_dir/all-public-keys.asc"
+  [[ -f "$tmp_dir/ownertrust.txt" ]] && gpg --import-ownertrust "$tmp_dir/ownertrust.txt"
+
+  echo "Готово! Ключи успешно импортированы, временные файлы очищены."
+}
+
+case "${1:-}" in
+  create)
+    shift
+    cmd_create "$@"
+    ;;
+  check)
+    shift
+    cmd_check "$@"
+    ;;
+  restore)
+    shift
+    cmd_restore "$@"
+    ;;
+  -h|--help|help|"")
+    usage
+    ;;
+  *)
+    echo "Неизвестная команда: $1" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
