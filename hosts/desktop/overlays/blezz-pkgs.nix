@@ -18,6 +18,7 @@ in
     tg-ws-proxy = final.callPackage ../pkgs/tg-ws-proxy { };
     totk-pc-recomp = final.callPackage ../pkgs/totk-pc-recomp { };
     chromium-gost = final.callPackage ../pkgs/chromium-gost { };
+    yk-check-hmac = final.callPackage ../pkgs/yk-check-hmac/package.nix { };
 
     zapret = final.zapret.overrideAttrs (prev: {
       postInstall = (prev.postInstall or "") + ''

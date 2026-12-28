@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yk-check-hmac"
+version = "0.1.0"
+description = "Verify YubiKey HMAC-SHA1 challenge-response slot backup"
+requires-python = ">=3.10"
+
+[project.scripts]
+yk-check-hmac = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]

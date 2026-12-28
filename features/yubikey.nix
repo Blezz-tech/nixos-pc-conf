@@ -15,6 +15,7 @@
         yubioath-flutter   # Yubico Authenticator (TOTP)
         age-plugin-yubikey # для age / sops-nix
         pam_u2f            # генерация ключей для PAM (pamu2fcfg)
+        blezz-pkgs.yk-check-hmac
       ];
 
       # PAM U2F (раскомментируйте после создания ~/.config/Yubico/u2f_keys)
