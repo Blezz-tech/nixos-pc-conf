@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_DEST="${GPG_BACKUP_DEST:-/run/media/${USER}/EF31-F133}"
 DEFAULT_KEY="${GPG_BACKUP_KEY:-78E9CCD7CF92CD8F}"
 
 require_age() {
@@ -11,25 +10,71 @@ require_age() {
   fi
 }
 
+select_dest_dir() {
+  local start_dir="/run/media/${USER}"
+  [[ -d "$start_dir" ]] || start_dir="$HOME"
+
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v kdialog >/dev/null 2>&1; then
+      kdialog --getexistingdirectory "$start_dir" --title "Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
+      return
+    elif command -v zenity >/dev/null 2>&1; then
+      zenity --file-selection --directory --filename="${start_dir}/" --title="Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
+      return
+    fi
+  fi
+
+  local input_dir=""
+  read -r -e -p "Укажите папку для сохранения бэкапа (по умолчанию $start_dir): " input_dir
+  echo "${input_dir:-$start_dir}"
+}
+
+select_archive_file() {
+  local start_dir="/run/media/${USER}"
+  [[ -d "$start_dir" ]] || start_dir="$HOME"
+
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
+    if command -v kdialog >/dev/null 2>&1; then
+      kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.gz.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
+      return
+    elif command -v zenity >/dev/null 2>&1; then
+      zenity --file-selection --filename="${start_dir}/" --file-filter="Архивы бэкапа | *.tar.gz.age *.age" --file-filter="Все файлы | *" --title="Выберите файл бэкапа GnuPG" 2>/dev/null || true
+      return
+    fi
+  fi
+
+  local input_file=""
+  read -r -e -p "Укажите путь к файлу бэкапа (*.tar.gz.age): " input_file
+  echo "$input_file"
+}
+
 usage() {
   cat <<EOF
 Использование: gpg-backup <команда> [аргументы]
 
 Команды:
-  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап GnuPG через age (по умолчанию: $DEFAULT_DEST)
-  check  <файл_бэкапа.tar.gz.age>        Проверить архив и вывести список файлов без распаковки
-  restore <файл_бэкапа.tar.gz.age>       Восстановить ключи и уровни доверия из бэкапа
+  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (если папка не указана — откроется окно выбора)
+  check  [файл_бэкапа.tar.gz.age]        Проверить архив без распаковки (если файл не указан — откроется окно выбора)
+  restore [файл_бэкапа.tar.gz.age]       Восстановить ключи и уровни доверия (если файл не указан — откроется окно выбора)
   clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
 EOF
 }
 
 cmd_create() {
   require_age
-  local dest_dir="${1:-$DEFAULT_DEST}"
+  local dest_dir="${1:-}"
   local key_id="${2:-$DEFAULT_KEY}"
 
+  if [[ -z "$dest_dir" ]]; then
+    dest_dir=$(select_dest_dir)
+    if [[ -z "$dest_dir" ]]; then
+      echo "Отменено: папка назначения не выбрана." >&2
+      exit 1
+    fi
+  fi
+
   if [[ ! -d "$dest_dir" ]]; then
-    echo "Ошибка: директория назначения '$dest_dir' не найдена. Проверьте, примонтирована ли флешка." >&2
+    echo "Ошибка: директория назначения '$dest_dir' не найдена." >&2
     exit 1
   fi
 
@@ -41,7 +86,7 @@ cmd_create() {
 
   echo "1/3 Экспорт секретных, открытых ключей и уровней доверия..."
   gpg --armor --export-secret-keys > "$tmp_dir/all-secret-keys.asc"
-  gpg --armor --export > "$ /all-public-keys.asc"
+  gpg --armor --export > "$tmp_dir/all-public-keys.asc"
   gpg --export-ownertrust > "$tmp_dir/ownertrust.txt"
 
   echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
@@ -58,8 +103,17 @@ cmd_create() {
 cmd_check() {
   require_age
   local archive="${1:-}"
-  if [[ -z "$archive" || ! -f "$archive" ]]; then
-    echo "Ошибка: укажите существующий файл бэкапа (*.tar.gz.age)." >&2
+
+  if [[ -z "$archive" ]]; then
+    archive=$(select_archive_file)
+    if [[ -z "$archive" ]]; then
+      echo "Отменено: файл бэкапа не выбран." >&2
+      exit 1
+    fi
+  fi
+
+  if [[ ! -f "$archive" ]]; then
+    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
     exit 1
   fi
 
@@ -69,8 +123,17 @@ cmd_check() {
 cmd_restore() {
   require_age
   local archive="${1:-}"
-  if [[ -z "$archive" || ! -f "$archive" ]]; then
-    echo "Ошибка: укажите существующий файл бэкапа (*.tar.gz.age)." >&2
+
+  if [[ -z "$archive" ]]; then
+    archive=$(select_archive_file)
+    if [[ -z "$archive" ]]; then
+      echo "Отменено: файл бэкапа не выбран." >&2
+      exit 1
+    fi
+  fi
+
+  if [[ ! -f "$archive" ]]; then
+    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
     exit 1
   fi
 
