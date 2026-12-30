@@ -1,6 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+TMP_DIR=""
+OUT_FILE=""
+BACKUP_SUCCESS=0
+
+cleanup() {
+  if [[ -n "$TMP_DIR" && -d "$TMP_DIR" ]]; then
+    rm -rf "$TMP_DIR"
+  fi
+  if [[ "$BACKUP_SUCCESS" -eq 0 && -n "$OUT_FILE" && -f "$OUT_FILE" ]]; then
+    rm -f "$OUT_FILE"
+  fi
+}
+trap cleanup EXIT
+
 die() {
   echo "Ошибка: $*" >&2
   exit 1
@@ -163,30 +177,28 @@ cmd_create() {
   [[ -n "$fpr" ]] || die "закрытый ключ '$key_id' не найден в локальной связке."
 
   local base_name="gnupg-backup-$(date +%F)"
-  local out_file="${dest_dir%/}/${base_name}.tar.zst.age"
-  if [[ -e "$out_file" ]]; then
-    out_file="${dest_dir%/}/${base_name}-$(date +%H%M%S).tar.zst.age"
+  OUT_FILE="${dest_dir%/}/${base_name}.tar.zst.age"
+  if [[ -e "$OUT_FILE" ]]; then
+    OUT_FILE="${dest_dir%/}/${base_name}-$(date +%H%M%S).tar.zst.age"
   fi
 
-  local tmp_dir
-  tmp_dir=$(make_ram_tmpdir "gnupg-backup")
-  local success=0
-  trap 'rm -rf "$tmp_dir"; [[ "$success" -eq 0 ]] && rm -f "$out_file"' EXIT
+  TMP_DIR=$(make_ram_tmpdir "gnupg-backup")
+  BACKUP_SUCCESS=0
 
   echo "1/3 Экспорт секретных, открытых ключей и уровней доверия..."
-  gpg --armor --export-secret-keys > "$tmp_dir/all-secret-keys.asc"
-  gpg --armor --export > "$tmp_dir/all-public-keys.asc"
-  gpg --export-ownertrust > "$tmp_dir/ownertrust.txt"
+  gpg --armor --export-secret-keys > "$TMP_DIR/all-secret-keys.asc"
+  gpg --armor --export > "$TMP_DIR/all-public-keys.asc"
+  gpg --export-ownertrust > "$TMP_DIR/ownertrust.txt"
 
   echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
-  printf 'y\n0\n\ny\n' | gpg --command-fd 0 --status-fd 1 --armor --gen-revoke "$fpr" > "$tmp_dir/revocation-cert.asc"
+  printf 'y\n0\n\ny\n' | gpg --command-fd 0 --status-fd 1 --armor --gen-revoke "$fpr" > "$TMP_DIR/revocation-cert.asc"
 
-  echo "3/3 Упаковка (zstd) и шифрование архива в $out_file (введите пароль для age)..."
-  tar --zstd -cf - -C "$tmp_dir" . | age -p -o "$out_file"
+  echo "3/3 Упаковка (zstd) и шифрование архива в $OUT_FILE (введите пароль для age)..."
+  tar --zstd -cf - -C "$TMP_DIR" . | age -p -o "$OUT_FILE"
   sync
-  success=1
+  BACKUP_SUCCESS=1
 
-  echo "Готово! Бэкап успешно сохранён: $out_file"
+  echo "Готово! Бэкап успешно сохранён: $OUT_FILE"
 }
 
 cmd_check() {
@@ -202,17 +214,15 @@ cmd_restore() {
   local archive
   archive=$(resolve_archive_file "${1:-}")
 
-  local tmp_dir
-  tmp_dir=$(make_ram_tmpdir "gnupg-restore")
-  trap 'rm -rf "$tmp_dir"' EXIT
+  TMP_DIR=$(make_ram_tmpdir "gnupg-restore")
 
   echo "1/2 Расшифровка и распаковка в оперативную память..."
-  age -d "$archive" | tar --zstd -xf - -C "$tmp_dir"
+  age -d "$archive" | tar --zstd -xf - -C "$TMP_DIR"
 
   echo "2/2 Импорт закрытых ключей и уровней доверия..."
-  gpg --import "$tmp_dir/all-secret-keys.asc"
-  [[ -f "$tmp_dir/all-public-keys.asc" ]] && gpg --import "$tmp_dir/all-public-keys.asc"
-  [[ -f "$tmp_dir/ownertrust.txt" ]] && gpg --import-ownertrust "$tmp_dir/ownertrust.txt"
+  gpg --import "$TMP_DIR/all-secret-keys.asc"
+  [[ -f "$TMP_DIR/all-public-keys.asc" ]] && gpg --import "$TMP_DIR/all-public-keys.asc"
+  [[ -f "$TMP_DIR/ownertrust.txt" ]] && gpg --import-ownertrust "$TMP_DIR/ownertrust.txt"
 
   echo "Готово! Ключи успешно импортированы, временные файлы очищены."
 }
@@ -235,18 +245,16 @@ cmd_clean_master() {
     exit 0
   fi
 
-  local tmp_dir
-  tmp_dir=$(make_ram_tmpdir "gnupg-clean")
-  trap 'rm -rf "$tmp_dir"' EXIT
+  TMP_DIR=$(make_ram_tmpdir "gnupg-clean")
 
   echo "1/3 Сохранение публичного ключа во временную папку в RAM..."
-  gpg --armor --export "$fpr" > "$tmp_dir/pub.asc"
+  gpg --armor --export "$fpr" > "$TMP_DIR/pub.asc"
 
   echo "2/3 Удаление локальных закрытых ключей..."
   gpg --batch --yes --delete-secret-keys "$fpr"
 
   echo "3/3 Восстановление публичного ключа и привязка YubiKey..."
-  gpg --import "$tmp_dir/pub.asc"
+  gpg --import "$TMP_DIR/pub.asc"
   gpg --card-status >/dev/null
 
   echo "Готово! Текущий статус секретных ключей:"
