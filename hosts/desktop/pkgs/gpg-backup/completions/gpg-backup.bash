@@ -13,7 +13,7 @@ _gpg_backup_completions() {
       COMPREPLY=( $(compgen -d -- "${cur}") )
       ;;
     check|restore)
-      COMPREPLY=( $(compgen -f -X '!*.gpg' -- "${cur}") )
+      COMPREPLY=( $(compgen -f -X '!*.@(tar.zst.age|age)' -- "${cur}") )
       ;;
   esac
 }

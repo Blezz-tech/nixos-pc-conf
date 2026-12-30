@@ -5,4 +5,4 @@ complete -c gpg-backup -n "__fish_use_subcommand" -a "restore" -d "Восста�
 complete -c gpg-backup -n "__fish_use_subcommand" -a "clean-master" -d "Удалить закрытый мастер-ключ с ПК"
 
 complete -c gpg-backup -n "__fish_seen_subcommand_from create" -a "(__fish_complete_directories)"
-complete -c gpg-backup -n "__fish_seen_subcommand_from check restore" -F -a "*.gpg"
+complete -c gpg-backup -n "__fish_seen_subcommand_from check restore" -F -a "*.tar.zst.age *.age"

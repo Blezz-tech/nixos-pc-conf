@@ -3,7 +3,7 @@
 _gpg-backup() {
   local -a subcmds
   subcmds=(
-    'create:Создать зашифрованный бэкап GnuPG на флешку'
+    'create:Создать зашифрованный бэкап GnuPG'
     'check:Проверить целостность и состав бэкапа'
     'restore:Восстановить закрытые ключи из бэкапа'
     'clean-master:Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey'
@@ -23,7 +23,7 @@ _gpg-backup() {
       ;;
     check|restore)
       if (( CURRENT == 3 )); then
-        _files -g '*.gpg'
+        _files -g '*.(tar.zst.age|age)'
       fi
       ;;
   esac

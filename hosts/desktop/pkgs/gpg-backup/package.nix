@@ -5,14 +5,15 @@
   installShellFiles,
   gnupg,
   gnutar,
-  gzip,
+  zstd,
+  age,
   coreutils,
   gawk,
 }:
 
 stdenvNoCC.mkDerivation {
   pname = "gpg-backup";
-  version = "0.1.0";
+  version = "0.2.0";
 
   src = lib.fileset.toSource {
     root = ./.;
@@ -37,12 +38,12 @@ stdenvNoCC.mkDerivation {
         lib.makeBinPath [
           gnupg
           gnutar
-          gzip
+          zstd
+          age
           coreutils
           gawk
         ]
       }
-
 
     installShellCompletion --cmd gpg-backup \
       --bash completions/gpg-backup.bash \
