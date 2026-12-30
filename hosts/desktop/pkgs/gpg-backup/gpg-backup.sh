@@ -176,11 +176,9 @@ cmd_create() {
   fpr=$(get_primary_fpr "$key_id")
   [[ -n "$fpr" ]] || die "закрытый ключ '$key_id' не найден в локальной связке."
 
-  local base_name="gnupg-backup-$(date +%F)"
-  OUT_FILE="${dest_dir%/}/${base_name}.tar.zst.age"
-  if [[ -e "$OUT_FILE" ]]; then
-    OUT_FILE="${dest_dir%/}/${base_name}-$(date +%H%M%S).tar.zst.age"
-  fi
+  local timestamp
+  timestamp=$(date +%Y-%m-%dT%H-%M-%S)
+  OUT_FILE="${dest_dir%/}/gnupg-backup-${timestamp}.tar.zst.age"
 
   TMP_DIR=$(make_ram_tmpdir "gnupg-backup")
   BACKUP_SUCCESS=0
