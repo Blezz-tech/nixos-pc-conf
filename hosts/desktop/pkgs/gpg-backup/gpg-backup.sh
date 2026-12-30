@@ -3,9 +3,16 @@ set -euo pipefail
 
 DEFAULT_KEY="${GPG_BACKUP_KEY:-78E9CCD7CF92CD8F}"
 
-require_age() {
-  if ! command -v age >/dev/null 2>&1; then
-    echo "Ошибка: утилита 'age' не найдена в системе." >&2
+require_tools() {
+  local missing=()
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      missing+=("$tool")
+    fi
+  done
+
+  if (( ${#missing[@]} > 0 )); then
+    echo "Ошибка: в системе не найдены необходимые утилиты: ${missing[*]}." >&2
     exit 1
   fi
 }
@@ -35,16 +42,16 @@ select_archive_file() {
 
   if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
     if command -v kdialog >/dev/null 2>&1; then
-      kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.gz.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
+      kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.zst.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
       return
     elif command -v zenity >/dev/null 2>&1; then
-      zenity --file-selection --filename="${start_dir}/" --file-filter="Архивы бэкапа | *.tar.gz.age *.age" --file-filter="Все файлы | *" --title="Выберите файл бэкапа GnuPG" 2>/dev/null || true
+      zenity --file-selection --filename="${start_dir}/" --file-filter="Архивы бэкапа | *.tar.zst.age *.age" --file-filter="Все файлы | *" --title="Выберите файл бэкапа GnuPG" 2>/dev/null || true
       return
     fi
   fi
 
   local input_file=""
-  read -r -e -p "Укажите путь к файлу бэкапа (*.tar.gz.age): " input_file
+  read -r -e -p "Укажите путь к файлу бэкапа (*.tar.zst.age): " input_file
   echo "$input_file"
 }
 
@@ -54,14 +61,14 @@ usage() {
 
 Команды:
   create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (если папка не указана — откроется окно выбора)
-  check  [файл_бэкапа.tar.gz.age]        Проверить архив без распаковки (если файл не указан — откроется окно выбора)
-  restore [файл_бэкапа.tar.gz.age]       Восстановить ключи и уровни доверия (если файл не указан — откроется окно выбора)
+  check  [файл_бэкапа.tar.zst.age]       Проверить архив без распаковки (если файл не указан — откроется окно выбора)
+  restore [файл_бэкапа.tar.zst.age]      Восстановить ключи и уровни доверия (если файл не указан — откроется окно выбора)
   clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
 EOF
 }
 
 cmd_create() {
-  require_age
+  require_tools age zstd gpg tar
   local dest_dir="${1:-}"
   local key_id="${2:-$DEFAULT_KEY}"
 
@@ -78,7 +85,7 @@ cmd_create() {
     exit 1
   fi
 
-  local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.gz.age"
+  local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.zst.age"
   local tmp_dir
   tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-backup.XXXXXX")
   local success=0
@@ -92,8 +99,8 @@ cmd_create() {
   echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
   gpg --armor --gen-revoke "$key_id" > "$tmp_dir/revocation-cert.asc"
 
-  echo "3/3 Упаковка и шифрование архива в $out_file (введите пароль для age)..."
-  tar -czf - -C "$tmp_dir" . | age -p -o "$out_file"
+  echo "3/3 Упаковка (zstd) и шифрование архива в $out_file (введите пароль для age)..."
+  tar --zstd -cf - -C "$tmp_dir" . | age -p -o "$out_file"
   sync
   success=1
 
@@ -101,7 +108,7 @@ cmd_create() {
 }
 
 cmd_check() {
-  require_age
+  require_tools age zstd tar
   local archive="${1:-}"
 
   if [[ -z "$archive" ]]; then
@@ -117,11 +124,11 @@ cmd_check() {
     exit 1
   fi
 
-  age -d "$archive" | tar -tzvf -
+  age -d "$archive" | tar --zstd -tvf -
 }
 
 cmd_restore() {
-  require_age
+  require_tools age zstd gpg tar
   local archive="${1:-}"
 
   if [[ -z "$archive" ]]; then
@@ -142,7 +149,7 @@ cmd_restore() {
   trap 'rm -rf "$tmp_dir"' EXIT
 
   echo "1/2 Расшифровка и распаковка в оперативную память..."
-  age -d "$archive" | tar -xzf - -C "$tmp_dir"
+  age -d "$archive" | tar --zstd -xf - -C "$tmp_dir"
 
   echo "2/2 Импорт закрытых ключей и уровней доверия..."
   gpg --import "$tmp_dir/all-secret-keys.asc"
@@ -153,6 +160,7 @@ cmd_restore() {
 }
 
 cmd_clean_master() {
+  require_tools gpg
   local key_id="${1:-$DEFAULT_KEY}"
 
   local fpr
