@@ -1,5 +1,23 @@
 #compdef gpg-backup
 
+_gpg-backup_keys() {
+  local -a keys
+  local current_id="" current_uid="" rec keyid uid
+
+  while IFS=: read -r rec _ _ _ keyid _ _ _ _ uid _; do
+    if [[ "$rec" == "sec" ]]; then
+      [[ -n "$current_id" ]] && keys+=("${current_id}:${current_uid:-без имени}")
+      current_id="$keyid"
+      current_uid=""
+    elif [[ "$rec" == "uid" && -n "$current_id" && -z "$current_uid" ]]; then
+      current_uid="${uid//:/\\:}"
+    fi
+  done < <(gpg --with-colons --list-secret-keys 2>/dev/null)
+  [[ -n "$current_id" ]] && keys+=("${current_id}:${current_uid:-без имени}")
+
+  _describe 'закрытый ключ GnuPG' keys
+}
+
 _gpg-backup() {
   local -a subcmds
   subcmds=(
@@ -19,11 +37,18 @@ _gpg-backup() {
       if (( CURRENT == 3 )); then
         _files -/ -W "/run/media/$USER"
         _files -/
+      elif (( CURRENT == 4 )); then
+        _gpg-backup_keys
       fi
       ;;
     check|restore)
       if (( CURRENT == 3 )); then
         _files -g '*.(tar.zst.age|age)'
+      fi
+      ;;
+    clean-master)
+      if (( CURRENT == 3 )); then
+        _gpg-backup_keys
       fi
       ;;
   esac

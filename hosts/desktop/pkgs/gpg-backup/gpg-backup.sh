@@ -160,7 +160,7 @@ usage() {
 Использование: gpg-backup <команда> [аргументы]
 
 Команды:
-  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (папка и ключ выбираются в окне, если не указаны)
+  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап выбранного ключа (папка и ключ выбираются в окне, если не указаны)
   check  [файл_бэкапа.tar.zst.age]       Проверить архив без распаковки
   restore [файл_бэкапа.tar.zst.age]      Восстановить ключи и уровни доверия
   clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
@@ -169,26 +169,27 @@ EOF
 
 cmd_create() {
   require_tools age zstd gpg tar
-  local dest_dir key_id fpr
+  local dest_dir key_id fpr canonical_id
   dest_dir=$(resolve_dest_dir "${1:-}")
   key_id=$(resolve_secret_key "${2:-}")
 
   fpr=$(get_primary_fpr "$key_id")
   [[ -n "$fpr" ]] || die "закрытый ключ '$key_id' не найден в локальной связке."
+  canonical_id="${fpr: -16}"
 
   local timestamp
   timestamp=$(date +%Y-%m-%dT%H-%M-%S)
-  OUT_FILE="${dest_dir%/}/gnupg-backup-${timestamp}.tar.zst.age"
+  OUT_FILE="${dest_dir%/}/gnupg-backup-${canonical_id}-${timestamp}.tar.zst.age"
 
   TMP_DIR=$(make_ram_tmpdir "gnupg-backup")
   BACKUP_SUCCESS=0
 
-  echo "1/3 Экспорт секретных, открытых ключей и уровней доверия..."
-  gpg --armor --export-secret-keys > "$TMP_DIR/all-secret-keys.asc"
-  gpg --armor --export > "$TMP_DIR/all-public-keys.asc"
+  echo "1/3 Экспорт секретного, открытого ключа ($canonical_id) и уровней доверия..."
+  gpg --armor --export-secret-keys "$fpr" > "$TMP_DIR/secret-key.asc"
+  gpg --armor --export "$fpr" > "$TMP_DIR/public-key.asc"
   gpg --export-ownertrust > "$TMP_DIR/ownertrust.txt"
 
-  echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
+  echo "2/3 Генерация сертификата отзыва для ключа $canonical_id..."
   printf 'y\n0\n\ny\n' | gpg --command-fd 0 --status-fd 1 --armor --gen-revoke "$fpr" > "$TMP_DIR/revocation-cert.asc"
 
   echo "3/3 Упаковка (zstd) и шифрование архива в $OUT_FILE (введите пароль для age)..."
@@ -218,8 +219,12 @@ cmd_restore() {
   age -d "$archive" | tar --zstd -xf - -C "$TMP_DIR"
 
   echo "2/2 Импорт закрытых ключей и уровней доверия..."
-  gpg --import "$TMP_DIR/all-secret-keys.asc"
-  [[ -f "$TMP_DIR/all-public-keys.asc" ]] && gpg --import "$TMP_DIR/all-public-keys.asc"
+  for sec_file in "$TMP_DIR/secret-key.asc" "$TMP_DIR/all-secret-keys.asc"; do
+    [[ -f "$sec_file" ]] && gpg --import "$sec_file"
+  done
+  for pub_file in "$TMP_DIR/public-key.asc" "$TMP_DIR/all-public-keys.asc"; do
+    [[ -f "$pub_file" ]] && gpg --import "$pub_file"
+  done
   [[ -f "$TMP_DIR/ownertrust.txt" ]] && gpg --import-ownertrust "$TMP_DIR/ownertrust.txt"
 
   echo "Готово! Ключи успешно импортированы, временные файлы очищены."
