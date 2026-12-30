@@ -4,9 +4,7 @@ set -euo pipefail
 require_tools() {
   local missing=()
   for tool in "$@"; do
-    if ! command -v "$tool" >/dev/null 2>&1; then
-      missing+=("$tool")
-    fi
+    command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
   done
 
   if (( ${#missing[@]} > 0 )); then
@@ -15,11 +13,26 @@ require_tools() {
   fi
 }
 
-select_dest_dir() {
-  local start_dir="/run/media/${USER}"
-  [[ -d "$start_dir" ]] || start_dir="$HOME"
+has_gui() {
+  [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1
+}
 
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+get_start_dir() {
+  local dir="/run/media/${USER}"
+  [[ -d "$dir" ]] || dir="$HOME"
+  echo "$dir"
+}
+
+make_ram_tmpdir() {
+  local prefix="${1:-gnupg}"
+  mktemp -d "/run/user/$(id -u)/${prefix}.XXXXXX"
+}
+
+select_dest_dir() {
+  local start_dir
+  start_dir=$(get_start_dir)
+
+  if has_gui; then
     kdialog --getexistingdirectory "$start_dir" --title "Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
     return
   fi
@@ -30,10 +43,10 @@ select_dest_dir() {
 }
 
 select_archive_file() {
-  local start_dir="/run/media/${USER}"
-  [[ -d "$start_dir" ]] || start_dir="$HOME"
+  local start_dir
+  start_dir=$(get_start_dir)
 
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+  if has_gui; then
     kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.zst.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
     return
   fi
@@ -49,30 +62,30 @@ select_secret_key() {
   local current_id=""
   local current_uid=""
 
+  add_key_item() {
+    if [[ -n "$current_id" ]]; then
+      menu_items+=("$current_id" "${current_id} — ${current_uid:-без имени}")
+      key_ids+=("$current_id")
+    fi
+  }
+
   while IFS=: read -r rec _ _ _ keyid _ _ _ _ uid _; do
     if [[ "$rec" == "sec" ]]; then
-      if [[ -n "$current_id" ]]; then
-        menu_items+=("$current_id" "${current_id} — ${current_uid:-без имени}")
-        key_ids+=("$current_id")
-      fi
+      add_key_item
       current_id="$keyid"
       current_uid=""
     elif [[ "$rec" == "uid" && -n "$current_id" && -z "$current_uid" ]]; then
       current_uid="$uid"
     fi
   done < <(gpg --with-colons --list-secret-keys 2>/dev/null)
-
-  if [[ -n "$current_id" ]]; then
-    menu_items+=("$current_id" "${current_id} — ${current_uid:-без имени}")
-    key_ids+=("$current_id")
-  fi
+  add_key_item
 
   if (( ${#key_ids[@]} == 0 )); then
     echo "Ошибка: в связке GnuPG не найдено ни одного закрытого ключа." >&2
     return 1
   fi
 
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+  if has_gui; then
     kdialog --menu "Выберите закрытый ключ GnuPG:" "${menu_items[@]}" --title "Выбор ключа GnuPG" 2>/dev/null || true
     return
   fi
@@ -90,6 +103,35 @@ select_secret_key() {
   fi
 }
 
+resolve_secret_key() {
+  local key_id="${1:-}"
+  if [[ -z "$key_id" ]]; then
+    key_id=$(select_secret_key)
+    if [[ -z "$key_id" ]]; then
+      echo "Отменено: ключ GnuPG не выбран." >&2
+      exit 1
+    fi
+  fi
+  echo "$key_id"
+}
+
+resolve_archive_file() {
+  local archive="${1:-}"
+  if [[ -z "$archive" ]]; then
+    archive=$(select_archive_file)
+    if [[ -z "$archive" ]]; then
+      echo "Отменено: файл бэкапа не выбран." >&2
+      exit 1
+    fi
+  fi
+
+  if [[ ! -f "$archive" ]]; then
+    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
+    exit 1
+  fi
+  echo "$archive"
+}
+
 usage() {
   cat <<EOF
 Использование: gpg-backup <команда> [аргументы]
@@ -105,7 +147,7 @@ EOF
 cmd_create() {
   require_tools age zstd gpg tar
   local dest_dir="${1:-}"
-  local key_id="${2:-}"
+  local key_id
 
   if [[ -z "$dest_dir" ]]; then
     dest_dir=$(select_dest_dir)
@@ -120,17 +162,11 @@ cmd_create() {
     exit 1
   fi
 
-  if [[ -z "$key_id" ]]; then
-    key_id=$(select_secret_key)
-    if [[ -z "$key_id" ]]; then
-      echo "Отменено: ключ GnuPG не выбран." >&2
-      exit 1
-    fi
-  fi
+  key_id=$(resolve_secret_key "${2:-}")
 
   local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.zst.age"
   local tmp_dir
-  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-backup.XXXXXX")
+  tmp_dir=$(make_ram_tmpdir "gnupg-backup")
   local success=0
   trap 'rm -rf "$tmp_dir"; [[ "$success" -eq 0 ]] && rm -f "$out_file"' EXIT
 
@@ -152,43 +188,19 @@ cmd_create() {
 
 cmd_check() {
   require_tools age zstd tar
-  local archive="${1:-}"
-
-  if [[ -z "$archive" ]]; then
-    archive=$(select_archive_file)
-    if [[ -z "$archive" ]]; then
-      echo "Отменено: файл бэкапа не выбран." >&2
-      exit 1
-    fi
-  fi
-
-  if [[ ! -f "$archive" ]]; then
-    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
-    exit 1
-  fi
+  local archive
+  archive=$(resolve_archive_file "${1:-}")
 
   age -d "$archive" | tar --zstd -tvf -
 }
 
 cmd_restore() {
   require_tools age zstd gpg tar
-  local archive="${1:-}"
-
-  if [[ -z "$archive" ]]; then
-    archive=$(select_archive_file)
-    if [[ -z "$archive" ]]; then
-      echo "Отменено: файл бэкапа не выбран." >&2
-      exit 1
-    fi
-  fi
-
-  if [[ ! -f "$archive" ]]; then
-    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
-    exit 1
-  fi
+  local archive
+  archive=$(resolve_archive_file "${1:-}")
 
   local tmp_dir
-  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-restore.XXXXXX")
+  tmp_dir=$(make_ram_tmpdir "gnupg-restore")
   trap 'rm -rf "$tmp_dir"' EXIT
 
   echo "1/2 Расшифровка и распаковка в оперативную память..."
@@ -204,15 +216,8 @@ cmd_restore() {
 
 cmd_clean_master() {
   require_tools gpg
-  local key_id="${1:-}"
-
-  if [[ -z "$key_id" ]]; then
-    key_id=$(select_secret_key)
-    if [[ -z "$key_id" ]]; then
-      echo "Отменено: ключ GnuPG не выбран." >&2
-      exit 1
-    fi
-  fi
+  local key_id
+  key_id=$(resolve_secret_key "${1:-}")
 
   local fpr
   fpr=$(gpg --with-colons --list-secret-keys "$key_id" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
@@ -233,7 +238,7 @@ cmd_clean_master() {
   fi
 
   local tmp_dir
-  tmp_dir=$(mktemp -d "/run/user/$(id -u)/gnupg-clean.XXXXXX")
+  tmp_dir=$(make_ram_tmpdir "gnupg-clean")
   trap 'rm -rf "$tmp_dir"' EXIT
 
   echo "1/3 Сохранение публичного ключа во временную папку в RAM..."
@@ -251,17 +256,10 @@ cmd_clean_master() {
 }
 
 case "${1:-}" in
-  create)
+  create|check|restore)
+    cmd="$1"
     shift
-    cmd_create "$@"
-    ;;
-  check)
-    shift
-    cmd_check "$@"
-    ;;
-  restore)
-    shift
-    cmd_restore "$@"
+    "cmd_${cmd}" "$@"
     ;;
   clean-master)
     shift
