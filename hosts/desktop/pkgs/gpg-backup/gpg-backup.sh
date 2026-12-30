@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_KEY="${GPG_BACKUP_KEY:-78E9CCD7CF92CD8F}"
-
 require_tools() {
   local missing=()
   for tool in "$@"; do
@@ -21,14 +19,9 @@ select_dest_dir() {
   local start_dir="/run/media/${USER}"
   [[ -d "$start_dir" ]] || start_dir="$HOME"
 
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-    if command -v kdialog >/dev/null 2>&1; then
-      kdialog --getexistingdirectory "$start_dir" --title "Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
-      return
-    elif command -v zenity >/dev/null 2>&1; then
-      zenity --file-selection --directory --filename="${start_dir}/" --title="Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
-      return
-    fi
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+    kdialog --getexistingdirectory "$start_dir" --title "Выберите папку для сохранения бэкапа GnuPG" 2>/dev/null || true
+    return
   fi
 
   local input_dir=""
@@ -40,14 +33,9 @@ select_archive_file() {
   local start_dir="/run/media/${USER}"
   [[ -d "$start_dir" ]] || start_dir="$HOME"
 
-  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-    if command -v kdialog >/dev/null 2>&1; then
-      kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.zst.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
-      return
-    elif command -v zenity >/dev/null 2>&1; then
-      zenity --file-selection --filename="${start_dir}/" --file-filter="Архивы бэкапа | *.tar.zst.age *.age" --file-filter="Все файлы | *" --title="Выберите файл бэкапа GnuPG" 2>/dev/null || true
-      return
-    fi
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+    kdialog --getopenfilename "$start_dir" "Архивы бэкапа (*.tar.zst.age *.age);;Все файлы (*)" --title "Выберите файл бэкапа GnuPG" 2>/dev/null || true
+    return
   fi
 
   local input_file=""
@@ -55,14 +43,61 @@ select_archive_file() {
   echo "$input_file"
 }
 
+select_secret_key() {
+  local -a menu_items=()
+  local -a key_ids=()
+  local current_id=""
+  local current_uid=""
+
+  while IFS=: read -r rec _ _ _ keyid _ _ _ _ uid _; do
+    if [[ "$rec" == "sec" ]]; then
+      if [[ -n "$current_id" ]]; then
+        menu_items+=("$current_id" "${current_id} — ${current_uid:-без имени}")
+        key_ids+=("$current_id")
+      fi
+      current_id="$keyid"
+      current_uid=""
+    elif [[ "$rec" == "uid" && -n "$current_id" && -z "$current_uid" ]]; then
+      current_uid="$uid"
+    fi
+  done < <(gpg --with-colons --list-secret-keys 2>/dev/null)
+
+  if [[ -n "$current_id" ]]; then
+    menu_items+=("$current_id" "${current_id} — ${current_uid:-без имени}")
+    key_ids+=("$current_id")
+  fi
+
+  if (( ${#key_ids[@]} == 0 )); then
+    echo "Ошибка: в связке GnuPG не найдено ни одного закрытого ключа." >&2
+    return 1
+  fi
+
+  if [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]] && command -v kdialog >/dev/null 2>&1; then
+    kdialog --menu "Выберите закрытый ключ GnuPG:" "${menu_items[@]}" --title "Выбор ключа GnuPG" 2>/dev/null || true
+    return
+  fi
+
+  echo "Доступные закрытые ключи GnuPG:" >&2
+  local i
+  for i in "${!key_ids[@]}"; do
+    echo "  $((i + 1))) ${menu_items[$((i * 2 + 1))]}" >&2
+  done
+
+  local choice=""
+  read -r -p "Введите номер ключа (1-${#key_ids[@]}): " choice
+  if [[ "$choice" =~ ^[0-9]+$ ]] && (( choice >= 1 && choice <= ${#key_ids[@]} )); then
+    echo "${key_ids[$((choice - 1))]}"
+  fi
+}
+
 usage() {
   cat <<EOF
 Использование: gpg-backup <команда> [аргументы]
 
 Команды:
-  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (если папка не указана — откроется окно выбора)
-  check  [файл_бэкапа.tar.zst.age]       Проверить архив без распаковки (если файл не указан — откроется окно выбора)
-  restore [файл_бэкапа.tar.zst.age]      Восстановить ключи и уровни доверия (если файл не указан — откроется окно выбора)
+  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (папка и ключ запрашиваются в окне, если не указаны)
+  check  [файл_бэкапа.tar.zst.age]       Проверить архив без распаковки
+  restore [файл_бэкапа.tar.zst.age]      Восстановить ключи и уровни доверия
   clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
 EOF
 }
@@ -70,7 +105,7 @@ EOF
 cmd_create() {
   require_tools age zstd gpg tar
   local dest_dir="${1:-}"
-  local key_id="${2:-$DEFAULT_KEY}"
+  local key_id="${2:-}"
 
   if [[ -z "$dest_dir" ]]; then
     dest_dir=$(select_dest_dir)
@@ -83,6 +118,14 @@ cmd_create() {
   if [[ ! -d "$dest_dir" ]]; then
     echo "Ошибка: директория назначения '$dest_dir' не найдена." >&2
     exit 1
+  fi
+
+  if [[ -z "$key_id" ]]; then
+    key_id=$(select_secret_key)
+    if [[ -z "$key_id" ]]; then
+      echo "Отменено: ключ GnuPG не выбран." >&2
+      exit 1
+    fi
   fi
 
   local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.zst.age"
@@ -161,7 +204,15 @@ cmd_restore() {
 
 cmd_clean_master() {
   require_tools gpg
-  local key_id="${1:-$DEFAULT_KEY}"
+  local key_id="${1:-}"
+
+  if [[ -z "$key_id" ]]; then
+    key_id=$(select_secret_key)
+    if [[ -z "$key_id" ]]; then
+      echo "Отменено: ключ GnuPG не выбран." >&2
+      exit 1
+    fi
+  fi
 
   local fpr
   fpr=$(gpg --with-colons --list-secret-keys "$key_id" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
