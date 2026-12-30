@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+die() {
+  echo "Ошибка: $*" >&2
+  exit 1
+}
+
 require_tools() {
   local missing=()
   for tool in "$@"; do
     command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
   done
-
-  if (( ${#missing[@]} > 0 )); then
-    echo "Ошибка: в системе не найдены необходимые утилиты: ${missing[*]}." >&2
-    exit 1
-  fi
+  (( ${#missing[@]} == 0 )) || die "в системе не найдены необходимые утилиты: ${missing[*]}."
 }
 
 has_gui() {
@@ -25,7 +26,9 @@ get_start_dir() {
 
 make_ram_tmpdir() {
   local prefix="${1:-gnupg}"
-  mktemp -d "/run/user/$(id -u)/${prefix}.XXXXXX"
+  local runtime_dir="/run/user/$(id -u)"
+  [[ -d "$runtime_dir" && -w "$runtime_dir" ]] || die "каталог RAM '$runtime_dir' недоступен."
+  mktemp -d "${runtime_dir}/${prefix}.XXXXXX"
 }
 
 select_dest_dir() {
@@ -80,10 +83,7 @@ select_secret_key() {
   done < <(gpg --with-colons --list-secret-keys 2>/dev/null)
   add_key_item
 
-  if (( ${#key_ids[@]} == 0 )); then
-    echo "Ошибка: в связке GnuPG не найдено ни одного закрытого ключа." >&2
-    return 1
-  fi
+  (( ${#key_ids[@]} > 0 )) || die "в связке GnuPG не найдено ни одного закрытого ключа."
 
   if has_gui; then
     kdialog --menu "Выберите закрытый ключ GnuPG:" "${menu_items[@]}" --title "Выбор ключа GnuPG" 2>/dev/null || true
@@ -103,14 +103,22 @@ select_secret_key() {
   fi
 }
 
+resolve_dest_dir() {
+  local dest_dir="${1:-}"
+  if [[ -z "$dest_dir" ]]; then
+    dest_dir=$(select_dest_dir)
+    [[ -n "$dest_dir" ]] || die "отменено — папка назначения не выбрана."
+  fi
+  [[ -d "$dest_dir" ]] || die "директория назначения '$dest_dir' не найдена."
+  [[ -w "$dest_dir" ]] || die "нет прав на запись в директорию '$dest_dir'."
+  echo "$dest_dir"
+}
+
 resolve_secret_key() {
   local key_id="${1:-}"
   if [[ -z "$key_id" ]]; then
     key_id=$(select_secret_key)
-    if [[ -z "$key_id" ]]; then
-      echo "Отменено: ключ GnuPG не выбран." >&2
-      exit 1
-    fi
+    [[ -n "$key_id" ]] || die "отменено — ключ GnuPG не выбран."
   fi
   echo "$key_id"
 }
@@ -119,17 +127,18 @@ resolve_archive_file() {
   local archive="${1:-}"
   if [[ -z "$archive" ]]; then
     archive=$(select_archive_file)
-    if [[ -z "$archive" ]]; then
-      echo "Отменено: файл бэкапа не выбран." >&2
-      exit 1
-    fi
+    [[ -n "$archive" ]] || die "отменено — файл бэкапа не выбран."
   fi
-
-  if [[ ! -f "$archive" ]]; then
-    echo "Ошибка: файл бэкапа '$archive' не найден." >&2
-    exit 1
-  fi
+  [[ -f "$archive" ]] || die "файл бэкапа '$archive' не найден."
   echo "$archive"
+}
+
+get_primary_fpr() {
+  local key_id="$1"
+  gpg --with-colons --list-secret-keys "$key_id" 2>/dev/null | awk -F: '
+    $1 == "sec" { in_sec = 1; next }
+    in_sec && $1 == "fpr" { print $10; exit }
+  '
 }
 
 usage() {
@@ -137,7 +146,7 @@ usage() {
 Использование: gpg-backup <команда> [аргументы]
 
 Команды:
-  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (папка и ключ запрашиваются в окне, если не указаны)
+  create [папка_назначения] [ID_ключа]   Создать зашифрованный бэкап (папка и ключ выбираются в окне, если не указаны)
   check  [файл_бэкапа.tar.zst.age]       Проверить архив без распаковки
   restore [файл_бэкапа.tar.zst.age]      Восстановить ключи и уровни доверия
   clean-master [ID_ключа]                Удалить закрытый мастер-ключ с ПК, оставив ссылки на YubiKey
@@ -146,25 +155,19 @@ EOF
 
 cmd_create() {
   require_tools age zstd gpg tar
-  local dest_dir="${1:-}"
-  local key_id
-
-  if [[ -z "$dest_dir" ]]; then
-    dest_dir=$(select_dest_dir)
-    if [[ -z "$dest_dir" ]]; then
-      echo "Отменено: папка назначения не выбрана." >&2
-      exit 1
-    fi
-  fi
-
-  if [[ ! -d "$dest_dir" ]]; then
-    echo "Ошибка: директория назначения '$dest_dir' не найдена." >&2
-    exit 1
-  fi
-
+  local dest_dir key_id fpr
+  dest_dir=$(resolve_dest_dir "${1:-}")
   key_id=$(resolve_secret_key "${2:-}")
 
-  local out_file="${dest_dir%/}/gnupg-backup-$(date +%F).tar.zst.age"
+  fpr=$(get_primary_fpr "$key_id")
+  [[ -n "$fpr" ]] || die "закрытый ключ '$key_id' не найден в локальной связке."
+
+  local base_name="gnupg-backup-$(date +%F)"
+  local out_file="${dest_dir%/}/${base_name}.tar.zst.age"
+  if [[ -e "$out_file" ]]; then
+    out_file="${dest_dir%/}/${base_name}-$(date +%H%M%S).tar.zst.age"
+  fi
+
   local tmp_dir
   tmp_dir=$(make_ram_tmpdir "gnupg-backup")
   local success=0
@@ -176,7 +179,7 @@ cmd_create() {
   gpg --export-ownertrust > "$tmp_dir/ownertrust.txt"
 
   echo "2/3 Генерация сертификата отзыва для ключа $key_id..."
-  gpg --armor --gen-revoke "$key_id" > "$tmp_dir/revocation-cert.asc"
+  printf 'y\n0\n\ny\n' | gpg --command-fd 0 --status-fd 1 --armor --gen-revoke "$fpr" > "$tmp_dir/revocation-cert.asc"
 
   echo "3/3 Упаковка (zstd) и шифрование архива в $out_file (введите пароль для age)..."
   tar --zstd -cf - -C "$tmp_dir" . | age -p -o "$out_file"
@@ -216,16 +219,11 @@ cmd_restore() {
 
 cmd_clean_master() {
   require_tools gpg
-  local key_id
+  local key_id fpr
   key_id=$(resolve_secret_key "${1:-}")
 
-  local fpr
-  fpr=$(gpg --with-colons --list-secret-keys "$key_id" 2>/dev/null | awk -F: '$1 == "fpr" { print $10; exit }')
-
-  if [[ -z "$fpr" ]]; then
-    echo "Ошибка: закрытый ключ '$key_id' не найден в локальной связке." >&2
-    exit 1
-  fi
+  fpr=$(get_primary_fpr "$key_id")
+  [[ -n "$fpr" ]] || die "закрытый ключ '$key_id' не найден в локальной связке."
 
   echo "ВНИМАНИЕ! Будут удалены локальные закрытые ключи (мастер-ключ и локальные подключи) для:"
   echo "  ID: $key_id (Отпечаток: $fpr)"
