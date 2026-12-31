@@ -29,6 +29,7 @@ in
       nixosFeatures.fonts
       nixosFeatures.fonts-extra
       nixosFeatures.proxy-suite
+      # nixosFeatures.zapret-discord-youtube
       nixosFeatures.locale
       nixosFeatures.locale-ru
       nixosFeatures.nix-ld

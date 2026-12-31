@@ -16,8 +16,8 @@
     proxy-suite.url = "github:FUFSoB/proxy-suite-flake";
     proxy-suite.inputs.nixpkgs.follows = "nixpkgs";
 
-    # zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
-    # zapret-discord-youtube.inputs.nixpkgs.follows = "nixpkgs";
+    zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
+    zapret-discord-youtube.inputs.nixpkgs.follows = "nixpkgs";
 
     plasma-manager.url = "github:nix-community/plasma-manager";
     plasma-manager.inputs.nixpkgs.follows = "nixpkgs";
