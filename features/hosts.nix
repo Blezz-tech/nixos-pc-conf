@@ -57,7 +57,7 @@ in
       {
         home-manager.users.${username}.imports = [
           # hmFeatures.plasma
-          # hmFeatures.plasma-manager
+          hmFeatures.home
           hmFeatures.podman
           hmFeatures.yubikey
           hmFeatures.editor
