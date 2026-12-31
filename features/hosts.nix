@@ -47,6 +47,7 @@ in
       nixosFeatures.users-pc
       nixosFeatures.yubikey
       nixosFeatures.editor
+      nixosFeatures.sops-nix
       # nixosFeatures.printing # временно выключено
       # nixosFeatures.mtr # временно выключено
       # nixosFeatures.waydroid # временно выключено
