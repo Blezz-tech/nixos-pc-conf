@@ -20,6 +20,7 @@ in
     chromium-gost = final.callPackage ../pkgs/chromium-gost { };
     yk-check-hmac = final.callPackage ../pkgs/yk-check-hmac/package.nix { };
     gpg-backup = final.callPackage ../pkgs/gpg-backup/package.nix { };
+    diceware-ru = final.callPackage ../pkgs/diceware-ru/package.nix { };
 
     zapret = final.zapret.overrideAttrs (prev: {
       postInstall = (prev.postInstall or "") + ''
